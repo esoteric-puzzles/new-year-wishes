@@ -18,7 +18,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
       </div>
 
       <div class="wish-modes">
-        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.HARRY_POTTER)" (click)="selectMode(MODES.HARRY_POTTER)">
+        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.HARRY_POTTER)">
           <div class="wish-mode-image">
             <app-blurhash-image [src]="ASSETS.HARRY_POTTER_INTRO_IMG" alt="Harry Potter mode"
                               [blurhash]="BLURHASHES.HARRY_POTTER_INTRO"
@@ -28,12 +28,14 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
             </app-blurhash-image>
           </div>
           <button class="wish-mode-label harry-potter"
+                  type="button"
+                  (click)="selectMode(MODES.HARRY_POTTER)"
                   [attr.aria-label]="uiData?.harryPotterActionButtonText || MODE_LABEL_FALLBACK">
              <img class="hp-button-img" src="assets/images/button/hp-button.png" alt="">
           </button>
         </div>
 
-        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.ORACLE)" (click)="selectMode(MODES.ORACLE)">
+        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.ORACLE)">
           <div class="wish-mode-image">
             <app-blurhash-image [src]="ASSETS.ORACLE_INTRO_IMG" alt="Oracle mode"
                                 [blurhash]="BLURHASHES.ORACLE_INTRO" 
@@ -42,12 +44,12 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
                                 [width]="32" [height]="32">
             </app-blurhash-image>
           </div>
-          <button class="wish-mode-label">
+          <button class="wish-mode-label" type="button" (click)="selectMode(MODES.ORACLE)">
             {{ uiData?.oraculActionButtonText || MODE_LABEL_FALLBACK }}
           </button>
         </div>
 
-        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.MAX_FREI)" (click)="selectMode(MODES.MAX_FREI)">
+        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.MAX_FREI)">
           <div class="wish-mode-image">
             <app-blurhash-image [src]="ASSETS.MAX_FREI_INTRO_IMG" alt="Max Frei mode"
                                 [blurhash]="BLURHASHES.MAX_FREI_INTRO"
@@ -56,7 +58,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
                                 [width]="32" [height]="32">
             </app-blurhash-image>
           </div>
-          <button class="wish-mode-label">
+          <button class="wish-mode-label" type="button" (click)="selectMode(MODES.MAX_FREI)">
              {{ uiData?.maxFreiActionButtonText || MODE_LABEL_FALLBACK }}
           </button>
         </div>
@@ -111,7 +113,6 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
         flex-direction: column;
         align-items: center;
         width: 320px;
-        cursor: pointer;
     }
 
     .wish-mode-image {
