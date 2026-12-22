@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { BlurhashImageComponent } from '../../blurhash-image/blurhash-image.component';
 import { UiData } from '../../services/wish.service';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/constants';
+import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMode } from '../../shared/constants';
 
 @Component({
   selector: 'app-intro',
@@ -11,16 +11,29 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
   imports: [CommonModule, BlurhashImageComponent],
   template: `
       <div class="wish-intro" [@slideInUp]>
-      <div class="wish-title">
-        {{ uiData?.wishHeader }}
-      </div>
+      <img class="wish-title" [src]="ASSETS.TITLE" [alt]="uiData?.wishHeader || 'Омут предсказаний'">
 
       <div class="wish-explanation">
         <p *ngFor="let text of getTextAsArray(uiData?.wishMainText)">{{ text }}</p>
       </div>
 
       <div class="wish-modes">
-        <div class="wish-mode-card" (click)="selectMode(MODES.ORACLE)">
+        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.HARRY_POTTER)" (click)="selectMode(MODES.HARRY_POTTER)">
+          <div class="wish-mode-image">
+            <app-blurhash-image [src]="ASSETS.HARRY_POTTER_INTRO_IMG" alt="Harry Potter mode"
+                              [blurhash]="BLURHASHES.HARRY_POTTER_INTRO"
+                              [imageWidth]="1448"
+                              [imageHeight]="1086"
+                              [width]="32" [height]="32">
+            </app-blurhash-image>
+          </div>
+          <button class="wish-mode-label harry-potter"
+                  [attr.aria-label]="uiData?.harryPotterActionButtonText || MODE_LABEL_FALLBACK">
+             <img class="hp-button-img" src="assets/images/button/hp-button.png" alt="">
+          </button>
+        </div>
+
+        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.ORACLE)" (click)="selectMode(MODES.ORACLE)">
           <div class="wish-mode-image">
             <app-blurhash-image [src]="ASSETS.ORACLE_INTRO_IMG" alt="Oracle mode"
                                 [blurhash]="BLURHASHES.ORACLE_INTRO" 
@@ -30,11 +43,11 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
             </app-blurhash-image>
           </div>
           <button class="wish-mode-label">
-            {{ uiData?.oraculActionButtonText}}
+            {{ uiData?.oraculActionButtonText || MODE_LABEL_FALLBACK }}
           </button>
         </div>
 
-        <div class="wish-mode-card" (click)="selectMode(MODES.MAX_FREI)">
+        <div class="wish-mode-card" *ngIf="isModeVisible(MODES.MAX_FREI)" (click)="selectMode(MODES.MAX_FREI)">
           <div class="wish-mode-image">
             <app-blurhash-image [src]="ASSETS.MAX_FREI_INTRO_IMG" alt="Max Frei mode"
                                 [blurhash]="BLURHASHES.MAX_FREI_INTRO"
@@ -44,47 +57,43 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
             </app-blurhash-image>
           </div>
           <button class="wish-mode-label">
-             {{ uiData?.maxFreiActionButtonText}}
+             {{ uiData?.maxFreiActionButtonText || MODE_LABEL_FALLBACK }}
           </button>
         </div>
-      </div>
-
-      <div class="wish-explanation">
-        <p *ngFor="let text of getTextAsArray(uiData?.wishMainTextSecondary)">{{ text }}</p>
       </div>
     </div>
   `,
   styles: [`
     .wish-intro {
-      max-width: 550px;
+      max-width: 800px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    .wish-title {
-      text-align: center;
-      font-weight: bold;
-      font-style: normal;
-      font-size: 2em !important;
-      font-family: 'Hanzi', sans-serif;
-      font-optical-sizing: auto;
-      font-variation-settings: "wdth" 100;
-      color: #295182;
-      margin-bottom: 8px;
+    /* Page heading: the hand-drawn banner artwork, used as-is. */
+    .wish-intro .wish-title {
+      display: block;
+      width: 100%;
+      max-width: 620px;
+      height: auto;
+      margin-bottom: 10px;
     }
 
     .wish-explanation {
-        margin-top: 40px;
-        margin-bottom: 20px;
+        margin-top: 18px;
+        margin-bottom: 14px;
         max-width: 620px;
-        font-family: 'Belepotan', sans-serif;
+        font-family: 'Barkentina', serif;
         text-align: center;
         line-height: 1.5;
-        
+        text-shadow: none;
+
         p {
             margin: 0 0 8px;
             &:last-child { margin-bottom: 0; }
+            color: #52260e;
+            font-weight: bold;
         }
     }
 
@@ -92,7 +101,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
         display: flex;
         justify-content: center;
         gap: 32px;
-        margin-top: 32px;
+        margin-top: 14px;
         flex-wrap: wrap;
         margin-bottom: 10px;
     }
@@ -101,16 +110,13 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
         display: flex;
         flex-direction: column;
         align-items: center;
-        width: 240px;
+        width: 320px;
         cursor: pointer;
     }
 
     .wish-mode-image {
         width: 100%;
-        aspect-ratio: 1 / 1;
-        border-radius: 8px;
-        overflow: hidden;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
 
         ::ng-deep img {
             width: 100%;
@@ -136,6 +142,34 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
         cursor: pointer;
     }
 
+    /* Harry Potter button: uses the hand-drawn plaque artwork as-is. */
+    .wish-mode-label.harry-potter {
+        padding: 0;
+        width: 100%;
+        max-width: 400px;
+        height: auto;
+        border: none;
+        background: none;
+        line-height: 0;
+        transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .wish-mode-label.harry-potter .hp-button-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        pointer-events: none;
+    }
+
+    .wish-mode-label.harry-potter:hover {
+        filter: brightness(1.1) drop-shadow(0 0 10px rgba(240, 205, 110, 0.35));
+    }
+
+    .wish-mode-label.harry-potter:active {
+        transform: translateY(1px);
+        filter: brightness(0.95);
+    }
+
     @media (max-width: 600px) {
         .wish-modes {
             flex-direction: column;
@@ -152,6 +186,11 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
             height: 45px;
             font-size: 18px;
         }
+
+        .wish-mode-label.harry-potter {
+            height: auto;
+            max-width: none;
+        }
     }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -166,14 +205,20 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS } from '../../shared/const
 })
 export class IntroComponent {
   @Input() uiData: UiData | null | undefined = null;
-  @Output() modeSelected = new EventEmitter<'Oracle' | 'MaxFrei'>();
+  @Output() modeSelected = new EventEmitter<WishMode>();
 
   MODES = MODES;
   ASSETS = ASSETS;
   BLURHASHES = BLURHASHES;
+  MODE_LABEL_FALLBACK = UI.MODE_LABEL_FALLBACK;
+  VISIBLE_MODES = VISIBLE_MODES;
 
-  selectMode(mode: 'Oracle' | 'MaxFrei') {
+  selectMode(mode: WishMode) {
     this.modeSelected.emit(mode);
+  }
+
+  isModeVisible(mode: WishMode): boolean {
+    return this.VISIBLE_MODES.includes(mode);
   }
 
   getTextAsArray(text: string | string[] | undefined | null): string[] {

@@ -11,9 +11,14 @@ import { FOLDERS, ASSETS, ANIMATION_TIMINGS } from '../../shared/constants';
     imports: [CommonModule, BlurhashImageComponent],
     template: `
     <div class="wish-result" *ngIf="wish" [@slideInUp]>
-      <div class="wish-title" [class.max-frei]="wish.imageFolder === FOLDERS.MAX_FREU">
-        {{ wish.title }}
-      </div>
+      <img *ngIf="wish.imageFolder === FOLDERS.HARRY_POTTER; else textTitle"
+           class="wish-title-img" [src]="ASSETS.WISH_TITLE" [alt]="wish.title || ''">
+      <ng-template #textTitle>
+        <div class="wish-title"
+             [class.max-frei]="wish.imageFolder === FOLDERS.MAX_FREU">
+          {{ wish.title }}
+        </div>
+      </ng-template>
       
       <div class="wish-text" [class.max-frei]="wish.imageFolder === FOLDERS.MAX_FREU">
          <ng-container *ngFor="let line of getTextAsArray(wish.text)">
@@ -25,14 +30,14 @@ import { FOLDERS, ASSETS, ANIMATION_TIMINGS } from '../../shared/constants';
       </div>
 
       <div class="wish-picture">
-         <app-blurhash-image
-            [src]="getImageUrl()"
-            alt="Wish Picture" 
-            [blurhash]="getBlurhash()" 
-            [imageWidth]="getImageDims()?.width"
-            [imageHeight]="getImageDims()?.height" 
-            [width]="32" [height]="32">
-         </app-blurhash-image>
+        <app-blurhash-image
+           [src]="getImageUrl()"
+           alt="Wish Picture" 
+           [blurhash]="getBlurhash()" 
+           [imageWidth]="getImageDims()?.width"
+           [imageHeight]="getImageDims()?.height" 
+           [width]="32" [height]="32">
+        </app-blurhash-image>
       </div>
     </div>
   `,
@@ -53,25 +58,65 @@ import { FOLDERS, ASSETS, ANIMATION_TIMINGS } from '../../shared/constants';
         font-family: 'Hanzi', sans-serif;
         font-optical-sizing: auto;
         font-variation-settings: "wdth" 100;
-        color: #295182;
         margin-bottom: 8px;
+        text-transform: uppercase;
+
+        /* Button-style green gradient fill. */
+        background-image: linear-gradient(180deg,
+            #2a5520 0%,
+            #204318 40%,
+            #1a3d14 72%,
+            #12300e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        text-shadow: none;
+
+        /* Dark teal-green, matching the intro heading. */
+        background-image: linear-gradient(180deg,
+            #2d4b46 0%,
+            #22393a 50%,
+            #1b302e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        text-shadow: none;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
     }
 
     .wish-title.max-frei {
         font-family: 'Barkentina', cursive;
     }
 
+    .wish-title.harry-potter {
+        font-family: 'HarryPotter', sans-serif;
+    }
+
+    /* Heading artwork used for Harry-Potter wishes (matches the intro banner). */
+    .wish-title-img {
+        display: block;
+        width: 100%;
+        max-width: 460px;
+        height: auto;
+        margin: 0 auto 8px;
+    }
+
     .wish-text {
         margin-top: 40px;
         max-width: 620px;
-        font-family: 'Belepotan', sans-serif;
+        font-family: 'Barkentina', serif;
         margin-bottom: 60px;
         margin-left: auto;
         margin-right: auto;
-        
+        text-shadow: none;
+
         p {
             margin: 0px;
             margin-top: 5px;
+            color: #52260e;
+            font-weight: bold;
         }
 
         p.break {
@@ -85,10 +130,8 @@ import { FOLDERS, ASSETS, ANIMATION_TIMINGS } from '../../shared/constants';
     }
 
     .wish-picture {
-        margin-top: 10px;
+        margin-top: 18px;
         width: 100%;
-        display: flex;
-        justify-content: center;
     }
 
     ::ng-deep .wish-picture img {
@@ -116,6 +159,7 @@ export class WishResultComponent {
     @Input({ required: true }) wish!: Wish;
 
     FOLDERS = FOLDERS;
+    ASSETS = ASSETS;
     private wishService = inject(WishService);
 
     getTextAsArray(text: string | string[]): string[] {
@@ -127,21 +171,17 @@ export class WishResultComponent {
     }
 
     getBlurhash(): string {
-        if (this.wish.imageFolder === FOLDERS.WISHES) {
-            return this.wishService.getBlurhash(String(this.wish.image));
-        }
-
-        if (this.wish.imageFolder === FOLDERS.MAX_FREU) {
-            return this.wishService.getBlurhash(`${FOLDERS.MAX_FREU}/${this.wish.image}`);
-        }
-        return this.wishService.getBlurhash(String(this.wish.image));
+        return this.wishService.getBlurhash(this.blurhashKey());
     }
 
     getImageDims() {
-        let key = String(this.wish.image);
-        if (this.wish.imageFolder === FOLDERS.MAX_FREU) {
-            key = `${FOLDERS.MAX_FREU}/${this.wish.image}`;
-        }
-        return this.wishService.getImageDimensions(key);
+        return this.wishService.getImageDimensions(this.blurhashKey());
+    }
+
+    /** Blurhash keys are bare for the wishes folder and prefixed with the folder name otherwise. */
+    private blurhashKey(): string {
+        return this.wish.imageFolder === FOLDERS.WISHES
+            ? String(this.wish.image)
+            : `${this.wish.imageFolder}/${this.wish.image}`;
     }
 }

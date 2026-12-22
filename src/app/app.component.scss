@@ -25,26 +25,6 @@
     max-width: 620px;
 }
 
-.wish-title {
-    text-align: center;
-    font-weight: bold;
-    font-style: normal;
-    font-size: 2em !important;
-
-    font-family: 'Hanzi', sans-serif;
-    /* Use the custom font */
-    font-optical-sizing: auto;
-    font-style: normal;
-    font-variation-settings:
-        "wdth" 100;
-
-    color: #295182;
-}
-
-.wish-title.max-frei {
-    font-family: 'Barkentina', cursive;
-}
-
 .wish-intro,
 .wish-result {
     max-width: 550px;
@@ -229,14 +209,17 @@
     }
 }
 
-.yin-yang-spinner {
-    margin-top: 40px !important;
-    color: #295182;
-    font-size: 50px;
-    display: inline-block;
-    animation: spin 1.5s infinite linear;
-    transform-origin: center;
-    transform: translate(-50%, -50%) rotate(0deg);
+.snitch-spinner {
+    display: block;
+    width: 140px;
+    height: auto;
+    margin-top: 40px;
+    animation: snitch-spin 1.4s linear infinite;
+}
+
+@keyframes snitch-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 @keyframes spin {

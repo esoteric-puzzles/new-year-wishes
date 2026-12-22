@@ -63,4 +63,16 @@ describe('WishService', () => {
         expect(service.generatedWish()?.text).toContain('Test Wish');
         expect(service.hasWish()).toBeTrue();
     });
+
+    it('should generate a Harry Potter wish using the harry-potter folder', () => {
+        dataLoaderSpy.startLoading.and.returnValue(of({
+            HarryPotter: { '1': 'HP Wish' }
+        }));
+
+        service.selectMode('HarryPotter');
+
+        expect(service.mode()).toBe('HarryPotter');
+        expect(service.generatedWish()?.text).toContain('HP Wish');
+        expect(service.generatedWish()?.imageFolder).toBe('harry-potter');
+    });
 });

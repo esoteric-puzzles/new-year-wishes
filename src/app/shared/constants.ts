@@ -1,30 +1,62 @@
 export const MODES = {
     ORACLE: 'Oracle' as const,
-    MAX_FREI: 'MaxFrei' as const
+    MAX_FREI: 'MaxFrei' as const,
+    HARRY_POTTER: 'HarryPotter' as const
 };
+
+export type WishMode = typeof MODES[keyof typeof MODES];
 
 export const FOLDERS = {
     WISHES: 'wishes' as const,
-    MAX_FREU: 'max-freu' as const
+    MAX_FREU: 'max-freu' as const,
+    HARRY_POTTER: 'harry-potter' as const
 };
+
+export type WishFolder = typeof FOLDERS[keyof typeof FOLDERS];
+
+/** Maps a wish mode to the asset folder that stores its images. */
+export const MODE_FOLDERS: Record<WishMode, WishFolder> = {
+    [MODES.ORACLE]: FOLDERS.WISHES,
+    [MODES.MAX_FREI]: FOLDERS.MAX_FREU,
+    [MODES.HARRY_POTTER]: FOLDERS.HARRY_POTTER
+};
+
+/** Sheets whose wishes are stored as a flat list (one wish per row). */
+export const FLAT_WISH_SHEETS: WishMode[] = [MODES.MAX_FREI, MODES.HARRY_POTTER];
+
+/**
+ * Modes shown on the intro screen. Other modes remain fully available in code
+ * and assets, they are simply hidden from users. Add them back to reveal.
+ */
+export const VISIBLE_MODES: WishMode[] = [MODES.HARRY_POTTER];
 
 export const UI = {
     SHEET_NAME: 'UI',
     LOADING_ERROR: 'Error loading data.',
-    RETRY: 'Retry'
+    RETRY: 'Retry',
+    MODE_LABEL_FALLBACK: 'Предсказание'
 };
 
 export const ASSETS = {
     ORACLE_INTRO_IMG: 'assets/images/wishes/webp/11.webp',
     MAX_FREI_INTRO_IMG: 'assets/images/max-freu/webp/main.webp',
-    BASE_PATH: 'assets/images/'
+    HARRY_POTTER_INTRO_IMG: 'assets/images/harry-potter/webp/1.webp',
+    BASE_PATH: 'assets/images/',
+    FRAME: 'assets/images/frame/webp/frame.webp',
+    FRAME_SNITCH: 'assets/images/frame/webp/snitch.webp',
+    FRAME_STAR: 'assets/images/frame/webp/star-bottom.webp',
+    TITLE: 'assets/images/title.webp',
+    WISH_TITLE: 'assets/images/wish-title.webp'
 };
 
-import blurhashes from '../../assets/blurhash.json';
+import blurhashData from '../../assets/blurhash.json';
+
+const blurhashes = blurhashData as Record<string, { hash: string } | undefined>;
 
 export const BLURHASHES = {
-    ORACLE_INTRO: blurhashes['11'].hash,
-    MAX_FREI_INTRO: blurhashes['max-freu/main'].hash
+    ORACLE_INTRO: blurhashes['11']?.hash ?? '',
+    MAX_FREI_INTRO: blurhashes['max-freu/main']?.hash ?? '',
+    HARRY_POTTER_INTRO: blurhashes['harry-potter/1']?.hash ?? ''
 };
 
 export const IFRAME_MESSAGES = {

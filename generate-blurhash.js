@@ -33,7 +33,8 @@ async function processDirectory(dirPath, prefix = '', existingHashes = {}) {
   }
 
   const files = fs.readdirSync(dirPath)
-    .filter(f => f.endsWith('.png'))
+    .filter(f => /\.(png|jpe?g)$/i.test(f))
+    .filter(f => !/_original\./i.test(f)) // ignore kept originals
     .sort((a, b) => {
       const numA = parseInt(a.match(/\d+/)?.[0] || 0);
       const numB = parseInt(b.match(/\d+/)?.[0] || 0);
@@ -95,7 +96,14 @@ async function processAllImages() {
     existingHashes
   );
 
-  const allHashes = { ...wishesHashes, ...maxFreuHashes };
+  console.log('\n📁 Processing harry-potter...');
+  const harryPotterHashes = await processDirectory(
+    path.join(__dirname, 'src', 'assets', 'images', 'harry-potter'),
+    'harry-potter', // Prefix
+    existingHashes
+  );
+
+  const allHashes = { ...wishesHashes, ...maxFreuHashes, ...harryPotterHashes };
 
   fs.writeFileSync(outputFile, JSON.stringify(allHashes, null, 2));
   console.log(`\n🎉 Done! Generated ${Object.keys(allHashes).length} blurhashes`);

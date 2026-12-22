@@ -4,7 +4,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 import { WishService } from './services/wish.service';
 import { IntroComponent } from './components/intro/intro.component';
 import { WishResultComponent } from './components/wish-result/wish-result.component';
-import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS } from './shared/constants';
+import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
 @Component({
   selector: 'app-root',
@@ -55,7 +55,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  onModeSelected(mode: typeof MODES.ORACLE | typeof MODES.MAX_FREI) {
+  onModeSelected(mode: WishMode) {
     this.wishService.selectMode(mode);
   }
 

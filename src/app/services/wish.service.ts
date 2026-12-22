@@ -7,13 +7,13 @@ import seedrandom from 'seedrandom';
 import { v4 as uuidv4 } from 'uuid';
 import imageCounts from '../../assets/image-data.json';
 import blurhashData from '../../assets/blurhash.json';
-import { MODES, FOLDERS, UI, URL_PARAMS, LOG_MESSAGES } from '../shared/constants';
+import { MODES, FOLDERS, MODE_FOLDERS, UI, URL_PARAMS, LOG_MESSAGES, WishMode, WishFolder } from '../shared/constants';
 
 export interface Wish {
     title?: string;
     text: string | string[];
     image: string | number;
-    imageFolder: typeof FOLDERS.WISHES | typeof FOLDERS.MAX_FREU;
+    imageFolder: WishFolder;
 }
 
 export interface UiData {
@@ -22,6 +22,7 @@ export interface UiData {
     wishMainTextSecondary?: string | string[];
     oraculActionButtonText?: string;
     maxFreiActionButtonText?: string;
+    harryPotterActionButtonText?: string;
     generatedWishTitle?: string;
     dataLoadingIssue?: string;
     [key: string]: any;
@@ -35,7 +36,7 @@ export class WishService {
     private _generatedWish = signal<Wish | null>(null);
     private _loading = signal<boolean>(false);
     private _error = signal<boolean>(false);
-    private _mode = signal<typeof MODES.ORACLE | typeof MODES.MAX_FREI>(MODES.ORACLE);
+    private _mode = signal<WishMode>(MODES.ORACLE);
 
     readonly uiData = this._uiData.asReadonly();
     readonly generatedWish = this._generatedWish.asReadonly();
@@ -45,12 +46,18 @@ export class WishService {
 
     readonly hasWish = computed(() => !!this._generatedWish());
 
-    private oracleImages: string[] = imageCounts[FOLDERS.WISHES];
-    private maxFreiImages: string[] = imageCounts[FOLDERS.MAX_FREU];
+    private imagePools: Record<WishFolder, string[]> = {
+        [FOLDERS.WISHES]: imageCounts[FOLDERS.WISHES] ?? [],
+        [FOLDERS.MAX_FREU]: imageCounts[FOLDERS.MAX_FREU] ?? [],
+        [FOLDERS.HARRY_POTTER]: imageCounts[FOLDERS.HARRY_POTTER] ?? [],
+    };
     private blurhashes: any = blurhashData;
 
-    private availableOracleIndices: number[] = [];
-    private availableMaxFreiIndices: number[] = [];
+    private availableIndices: Record<WishFolder, number[]> = {
+        [FOLDERS.WISHES]: [],
+        [FOLDERS.MAX_FREU]: [],
+        [FOLDERS.HARRY_POTTER]: [],
+    };
 
     // existing properties...
     private dataLoader = inject(DataLoaderService);
@@ -80,7 +87,7 @@ export class WishService {
             });
     }
 
-    selectMode(mode: typeof MODES.ORACLE | typeof MODES.MAX_FREI) {
+    selectMode(mode: WishMode) {
         this._mode.set(mode);
         this.generateWish();
     }
@@ -104,11 +111,11 @@ export class WishService {
                         return;
                     }
 
+                    const imageFolder = MODE_FOLDERS[currentMode];
+                    const imagesPool = this.imagePools[imageFolder];
                     const randomIndex = this.getRandomInt(wishesArray.length);
-                    const imagesPool = currentMode === MODES.MAX_FREI ? this.maxFreiImages : this.oracleImages;
-                    const randomImageIndex = this.getNextImageIndex(currentMode, imagesPool.length);
-                    const imageId = imagesPool[randomImageIndex];
-                    const imageFolder = currentMode === MODES.MAX_FREI ? FOLDERS.MAX_FREU : FOLDERS.WISHES;
+                    const randomImageIndex = this.getNextImageIndex(imageFolder, imagesPool.length);
+                    const imageId = imagesPool[randomImageIndex] ?? '';
 
                     const newWish: Wish = {
                         title: this._uiData()?.generatedWishTitle,
@@ -128,9 +135,12 @@ export class WishService {
             });
     }
 
-    private getNextImageIndex(mode: string, totalImages: number): number {
-        const isMaxFrei = mode === MODES.MAX_FREI;
-        let availableIndices = isMaxFrei ? this.availableMaxFreiIndices : this.availableOracleIndices;
+    private getNextImageIndex(folder: WishFolder, totalImages: number): number {
+        if (totalImages === 0) {
+            return -1;
+        }
+
+        let availableIndices = this.availableIndices[folder];
 
         if (availableIndices.length === 0) {
             // Refill
@@ -142,11 +152,7 @@ export class WishService {
             }
 
             // Assign back to class property
-            if (isMaxFrei) {
-                this.availableMaxFreiIndices = availableIndices;
-            } else {
-                this.availableOracleIndices = availableIndices;
-            }
+            this.availableIndices[folder] = availableIndices;
         }
 
         return availableIndices.pop()!;
@@ -173,7 +179,7 @@ export class WishService {
                     const index = Math.min(Math.max(0, wishIndex - 1), wishesArray.length - 1);
                     const imgIdx = imageIndex ?? wishIndex;
 
-                    const imageFolder = currentMode === MODES.MAX_FREI ? FOLDERS.MAX_FREU : FOLDERS.WISHES;
+                    const imageFolder = MODE_FOLDERS[currentMode];
 
                     const newWish: Wish = {
                         title: this._uiData()?.generatedWishTitle,

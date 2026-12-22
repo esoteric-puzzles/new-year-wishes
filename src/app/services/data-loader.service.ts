@@ -2,6 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { catchError, forkJoin, map, Observable, of } from "rxjs";
 import { extractJsonFromJsonp, convertToRows, transformData, extractFlatWishesFromJson } from "../utils/google-sheets-parser.utils";
+import { FLAT_WISH_SHEETS } from "../shared/constants";
 
 @Injectable({
     providedIn: 'root',
@@ -24,8 +25,8 @@ export class DataLoaderService {
                     }
 
                     let structuredData: any;
-                    // For MaxFrei we want a flat list of wishes directly from the JSON table
-                    if (sheetName === 'MaxFrei') {
+                    // Flat sheets store a simple list of wishes (one wish per row) in the JSON table
+                    if (FLAT_WISH_SHEETS.includes(sheetName as any)) {
                         structuredData = extractFlatWishesFromJson(jsonData);
                     } else {
                         const [rows, columns] = convertToRows(jsonData);

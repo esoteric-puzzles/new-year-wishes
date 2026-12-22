@@ -1,5 +1,6 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const pngquant = require('pngquant-bin').default || require('pngquant-bin');
 const cwebp = require('cwebp-bin').default || require('cwebp-bin');
@@ -7,30 +8,38 @@ const cwebp = require('cwebp-bin').default || require('cwebp-bin');
 const wishesDir = path.join(__dirname, 'src', 'assets', 'images', 'wishes');
 const backgroundsDir = path.join(__dirname, 'src', 'assets', 'images', 'backgrounds');
 const maxFreuDir = path.join(__dirname, 'src', 'assets', 'images', 'max-freu');
+const harryPotterDir = path.join(__dirname, 'src', 'assets', 'images', 'harry-potter');
+const iconDir = path.join(__dirname, 'src', 'assets', 'images', 'icon');
+const frameDir = path.join(__dirname, 'src', 'assets', 'images', 'frame');
+const buttonDir = path.join(__dirname, 'src', 'assets', 'images', 'button');
 
-console.log('🔄 Converting PNG to WebP...\n');
+console.log('🔄 Converting images to WebP...\n');
+
+// Supported source formats: PNG and JPEG
+const SOURCE_EXTENSIONS = /\.(png|jpe?g)$/i;
 
 function convertDirectory(directory, dirName) {
   console.log(`📁 Processing ${dirName}...`);
 
   const files = fs.readdirSync(directory)
-    .filter(f => f.endsWith('.png'));
+    .filter(f => SOURCE_EXTENSIONS.test(f))
+    .filter(f => !/_original\./i.test(f)); // keep the untouched originals out of the derived assets
 
   let converted = 0;
   let skipped = 0;
 
   files.forEach(file => {
-    const pngPath = path.join(directory, file);
+    const sourcePath = path.join(directory, file);
+    const webpName = `${path.parse(file).name}.webp`;
     const webpDir = path.join(directory, 'webp');
-    const webpPath = path.join(webpDir, file.replace('.png', '.webp'));
-    const legacyWebpPath = pngPath.replace('.png', '.webp'); // Old location
-    const tempPngPath = pngPath.replace('.png', '.temp.png');
+    const webpPath = path.join(webpDir, webpName);
+    const legacyWebpPath = path.join(directory, webpName); // Old location
 
     // Cleanup legacy WebP file if it exists
     if (fs.existsSync(legacyWebpPath)) {
       try {
         fs.unlinkSync(legacyWebpPath);
-        console.log(`  🗑️  Removed legacy file: ${file.replace('.png', '.webp')}`);
+        console.log(`  🗑️  Removed legacy file: ${webpName}`);
       } catch (e) {
         console.error(`  ⚠️  Failed to remove legacy file: ${legacyWebpPath}`);
       }
@@ -45,23 +54,36 @@ function convertDirectory(directory, dirName) {
     if (fs.existsSync(webpPath)) {
       skipped++;
       return;
-    } else {
-      // console.log('DEBUG: WebP not found at:', webpPath);
     }
 
+    let inputPath = sourcePath;
+    let tempPngPath = null;
+
     try {
-      // Convert PNG directly to WebP with high quality (90)
+      // The bundled cwebp is built without JPEG support, so transcode
+      // JPEG sources to a temporary PNG first (uses macOS `sips`).
+      if (/\.jpe?g$/i.test(file)) {
+        tempPngPath = path.join(os.tmpdir(), `nyw-${Date.now()}-${path.parse(file).name}.png`);
+        execSync(`sips -s format png "${sourcePath}" --out "${tempPngPath}"`, { stdio: 'ignore' });
+        inputPath = tempPngPath;
+      }
+
+      // Convert to WebP with high quality (90)
       // No intermediate pngquant step to preserve full color palette
-      execSync(`"${cwebp}" -q 90 "${pngPath}" -o "${webpPath}"`, { stdio: 'ignore' });
+      execSync(`"${cwebp}" -q 90 "${inputPath}" -o "${webpPath}"`, { stdio: 'ignore' });
 
-      const pngSize = fs.statSync(pngPath).size;
+      const sourceSize = fs.statSync(sourcePath).size;
       const webpSize = fs.statSync(webpPath).size;
-      const savings = ((1 - webpSize / pngSize) * 100).toFixed(1);
+      const savings = ((1 - webpSize / sourceSize) * 100).toFixed(1);
 
-      console.log(`  ✅ ${file} → ${file.replace('.png', '.webp')} (${savings}% smaller)`);
+      console.log(`  ✅ ${file} → ${webpName} (${savings}% smaller)`);
       converted++;
     } catch (error) {
       console.log(`  ❌ ${file} - conversion failed`);
+    } finally {
+      if (tempPngPath && fs.existsSync(tempPngPath)) {
+        fs.unlinkSync(tempPngPath);
+      }
     }
   });
 
@@ -86,11 +108,23 @@ const bgData = convertDirectory(backgroundsDir, 'backgrounds');
 // Convert Max Frei images
 const maxFreuData = convertDirectory(maxFreuDir, 'max-freu');
 
-const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted;
+// Convert Harry Potter images
+const harryPotterData = convertDirectory(harryPotterDir, 'harry-potter');
+
+// Convert icons (e.g. loading spinner)
+const iconData = convertDirectory(iconDir, 'icon');
+
+// Convert the adaptive frame pieces
+const frameData = convertDirectory(frameDir, 'frame');
+
+// Convert mode button artwork
+const buttonData = convertDirectory(buttonDir, 'button');
+
+const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted + harryPotterData.stats.converted + iconData.stats.converted + frameData.stats.converted + buttonData.stats.converted;
 // Generate image-data.json with lists of files
 // (MOVED to generate-image-list.js)
 console.log(`\n🎉 Done! Converted ${total} images to WebP`);
-console.log('💾 Original PNG files kept as fallback');
+console.log('💾 Original source files kept as fallback');
 
 
 

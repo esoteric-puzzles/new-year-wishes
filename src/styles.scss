@@ -26,6 +26,20 @@
     font-style: normal;
 }
 
+@font-face {
+    font-family: 'HarryPotter';
+    src: url('assets/fonts/harry-potter.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Ravenwing';
+    src: url('assets/fonts/ravenwing.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
 html,
 body {
     margin: 0;
@@ -63,3 +77,13 @@ app-root>* {
     position: relative;
     z-index: 1;
 }
+
+/* ---------------------------------------------------------------------------
+   Ornate gold picture frame.
+   The frame is baked directly into the Harry-Potter pictures (see
+   bake-frame.js), so nothing has to be drawn or clipped in CSS: every picture
+   already carries the frame, its transparent margin shows the page behind, and
+   the picture can never appear outside the frame. What used to be here (a
+   border-image overlay plus a mask to clip the picture to the frame) was
+   removed once the frame became part of the images.
+--------------------------------------------------------------------------- */
