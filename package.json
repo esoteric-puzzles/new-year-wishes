@@ -21,7 +21,8 @@
     "generate:button": "node scripts/button/extract-button.js",
     "generate:button-plate": "node scripts/button/extract-button-plate.js",
     "convert:webp": "node convert-to-webp.js",
-    "optimize:all": "npm run convert:webp && npm run generate:blurhash && npm run generate:list",
+    "optimize:all": "node optimize-all.js",
+    "optimize:all:force": "node optimize-all.js --force",
     "smash": "git push origin main && ng deploy --base-href=/new-year-wishes/",
     "deploy": "ng deploy --base-href=/new-year-wishes/",
     "setup": "bash setup.sh"

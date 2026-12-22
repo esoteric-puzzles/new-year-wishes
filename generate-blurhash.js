@@ -3,6 +3,12 @@ const fs = require('fs');
 const path = require('path');
 const { createCanvas, loadImage } = require('canvas');
 
+// Recomputes hashes that already exist instead of reusing them. `--force` is
+// also honoured when npm itself swallows it (npm exposes it as npm_config_force).
+const FORCE = process.argv.includes('--force') ||
+    process.env.FORCE === '1' || process.env.FORCE === 'true' ||
+    process.env.npm_config_force === 'true';
+
 const wishesDir = path.join(__dirname, 'src', 'assets', 'images', 'wishes');
 const outputFile = path.join(__dirname, 'src', 'assets', 'blurhash.json');
 
@@ -49,7 +55,7 @@ async function processDirectory(dirPath, prefix = '', existingHashes = {}) {
     const fileName = path.parse(file).name;
     const key = prefix ? `${prefix}/${fileName}` : fileName;
 
-    if (existingHashes[key]) {
+    if (!FORCE && existingHashes[key]) {
       blurhashes[key] = existingHashes[key];
       skipped++;
       continue;

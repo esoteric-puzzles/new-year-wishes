@@ -5,6 +5,12 @@ const path = require('path');
 const pngquant = require('pngquant-bin').default || require('pngquant-bin');
 const cwebp = require('cwebp-bin').default || require('cwebp-bin');
 
+// Re-converts existing webp files instead of skipping them. `--force` is also
+// honoured when npm itself swallows it (npm exposes it as npm_config_force).
+const FORCE = process.argv.includes('--force') ||
+    process.env.FORCE === '1' || process.env.FORCE === 'true' ||
+    process.env.npm_config_force === 'true';
+
 const wishesDir = path.join(__dirname, 'src', 'assets', 'images', 'wishes');
 const backgroundsDir = path.join(__dirname, 'src', 'assets', 'images', 'backgrounds');
 const maxFreuDir = path.join(__dirname, 'src', 'assets', 'images', 'max-freu');
@@ -50,8 +56,8 @@ function convertDirectory(directory, dirName) {
       fs.mkdirSync(webpDir, { recursive: true });
     }
 
-    // Check if WebP already exists
-    if (fs.existsSync(webpPath)) {
+    // Check if WebP already exists (skipped unless --force)
+    if (!FORCE && fs.existsSync(webpPath)) {
       skipped++;
       return;
     }
