@@ -24,6 +24,17 @@ console.log('🔄 Converting images to WebP...\n');
 // Supported source formats: PNG and JPEG
 const SOURCE_EXTENSIONS = /\.(png|jpe?g)$/i;
 
+// The bundled cwebp is built without JPEG support. Detect JPEG by content, not
+// by extension, so a mislabeled source (e.g. a JPEG saved as `.png`) still works.
+const isJpeg = (p) => {
+  try {
+    const b = fs.readFileSync(p).subarray(0, 3);
+    return b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF;
+  } catch {
+    return false;
+  }
+};
+
 function convertDirectory(directory, dirName) {
   console.log(`📁 Processing ${dirName}...`);
 
@@ -66,9 +77,8 @@ function convertDirectory(directory, dirName) {
     let tempPngPath = null;
 
     try {
-      // The bundled cwebp is built without JPEG support, so transcode
-      // JPEG sources to a temporary PNG first (uses macOS `sips`).
-      if (/\.jpe?g$/i.test(file)) {
+      // Transcode any JPEG source to a temporary PNG first (uses macOS `sips`).
+      if (isJpeg(sourcePath)) {
         tempPngPath = path.join(os.tmpdir(), `nyw-${Date.now()}-${path.parse(file).name}.png`);
         execSync(`sips -s format png "${sourcePath}" --out "${tempPngPath}"`, { stdio: 'ignore' });
         inputPath = tempPngPath;
