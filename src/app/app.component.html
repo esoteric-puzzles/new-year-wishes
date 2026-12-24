@@ -3,9 +3,10 @@
 <meta http-equiv="Expires" content="0">
 
 <!-- Crystal ball: shown alone (over the page background) while the wish is prepared -->
-<app-fortune-ball *ngIf="showBall()"></app-fortune-ball>
+<app-fortune-ball *ngIf="showBall()" [leaving]="ballLeaving()"></app-fortune-ball>
 
-<ng-container *ngIf="!showBall()">
+<!-- The wish is rendered underneath during the cross-fade, so it fades in smoothly -->
+<ng-container *ngIf="!showBall() || ballLeaving()">
     <div *ngIf="!wishService.loading(); else spinner">
         <div class="content" [@fadeIn]>
 

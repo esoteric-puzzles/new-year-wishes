@@ -8,7 +8,9 @@ import { FortuneBallComponent } from './components/fortune-ball/fortune-ball.com
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
 /** How long the crystal ball is shown before the wish appears. */
-const BALL_DURATION_MS = 7000;
+const BALL_DURATION_MS = 5000;
+/** Cross-fade duration between the ball and the wish. */
+const BALL_FADE_MS = 800;
 
 @Component({
   selector: 'app-root',
@@ -31,7 +33,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   /** True while the crystal ball should cover the screen. */
   readonly showBall = signal(false);
+  /** True while the ball is fading out (the wish fades in underneath). */
+  readonly ballLeaving = signal(false);
   private ballTimer: ReturnType<typeof setTimeout> | undefined;
+  private ballHideTimer: ReturnType<typeof setTimeout> | undefined;
 
   private lastHeight = 0;
   private resizeObserver: ResizeObserver | null = null;
@@ -62,13 +67,22 @@ export class AppComponent implements OnInit, OnDestroy {
       this.resizeObserver.disconnect();
     }
     clearTimeout(this.ballTimer);
+    clearTimeout(this.ballHideTimer);
   }
 
   onModeSelected(mode: WishMode) {
-    // Show ONLY the crystal ball for a few seconds, then reveal the wish.
+    // Show ONLY the crystal ball for a few seconds, then cross-fade into the wish.
     this.showBall.set(true);
+    this.ballLeaving.set(false);
     clearTimeout(this.ballTimer);
-    this.ballTimer = setTimeout(() => this.showBall.set(false), BALL_DURATION_MS);
+    clearTimeout(this.ballHideTimer);
+
+    this.ballTimer = setTimeout(() => {
+      // Start the cross-fade: the ball fades out while the wish fades in below it.
+      this.ballLeaving.set(true);
+      this.ballHideTimer = setTimeout(() => this.showBall.set(false), BALL_FADE_MS);
+    }, BALL_DURATION_MS);
+
     this.wishService.selectMode(mode);
   }
 

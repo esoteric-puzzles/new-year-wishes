@@ -1,5 +1,5 @@
 import {
-    AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild
+    AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, ViewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -17,7 +17,7 @@ import { CommonModule } from '@angular/common';
     imports: [CommonModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-    <div class="ball-overlay">
+    <div class="ball-overlay" [class.leaving]="leaving">
       <div class="ball">
         <canvas #ink></canvas>
         <div class="glass"></div>
@@ -31,7 +31,14 @@ import { CommonModule } from '@angular/common';
         inset: 0;
         display: grid;
         place-items: center;
-        z-index: 50;
+        /* Above the page content: app-root > * forces z-index 1 on this host */
+        z-index: 100;
+        opacity: 1;
+        transition: opacity .8s ease;
+    }
+
+    .ball-overlay.leaving {
+        opacity: 0;
     }
 
     .ball {
@@ -106,6 +113,9 @@ import { CommonModule } from '@angular/common';
   `]
 })
 export class FortuneBallComponent implements AfterViewInit, OnDestroy {
+    /** When true, the ball fades out (used for the cross-fade into the wish). */
+    @Input() leaving = false;
+
     @ViewChild('ink', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
     private gl?: WebGLRenderingContext;
