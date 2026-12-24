@@ -10,9 +10,10 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
  * The "Омут" magical bowl: animated "ink" (a WebGL shader) with the bowl
  * artwork laid on top, so the ink fills the bowl's opening with a natural edge.
  *
- * Shown as a full-screen overlay (transparent background, so the page
- * background image stays visible) while a prediction is being prepared.
- * The animation loop starts in ngAfterViewInit and stops in ngOnDestroy.
+ * A fresh crypto seed is generated on every mount and used to rotate/offset the
+ * noise domain, so the fog structure is genuinely new each time (not just the
+ * same swirl shifted). The animation loop starts in ngAfterViewInit and stops
+ * in ngOnDestroy.
  */
 @Component({
     selector: 'app-omut-bowl',
@@ -152,9 +153,24 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
 
             this.uRes = gl.getUniformLocation(program, 'resolution');
             this.uTime = gl.getUniformLocation(program, 'time');
+
+            // Fresh, unpredictable seed each mount. Web Crypto only accepts
+            // integer typed arrays, so convert uint32 -> [0,1) floats first.
             const uSeed = gl.getUniformLocation(program, 'seed');
+            const randomSeed = new Uint32Array(3);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(randomSeed);
+            } else {
+                for (let i = 0; i < 3; i++) { randomSeed[i] = Math.floor(Math.random() * 4294967296); }
+            }
+            const seedScale = 1 / 4294967296;
             if (uSeed) {
-                gl.uniform3f(uSeed, this.randomUnit() * 31.7, this.randomUnit() * 47.3, this.randomUnit() * 63.1);
+                gl.uniform3f(
+                    uSeed,
+                    randomSeed[0] * seedScale * 31.7,
+                    randomSeed[1] * seedScale * 47.3,
+                    randomSeed[2] * seedScale * 63.1
+                );
             }
 
             gl.enable(gl.BLEND);
@@ -177,20 +193,6 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
             this.raf = requestAnimationFrame(this.frame);
         } catch (e) {
             console.error('[omut-bowl] WebGL error', e);
-        }
-    }
-
-    /**
-     * Random in [0, 1) from `crypto.getRandomValues` (same source as
-     * WishService), with a Math.random fallback if crypto is unavailable.
-     */
-    private randomUnit(): number {
-        try {
-            const view = new Uint32Array(1);
-            window.crypto.getRandomValues(view);
-            return view[0] / 0x100000000;
-        } catch {
-            return Math.random();
         }
     }
 
@@ -286,22 +288,28 @@ void main(){
  if(r>1.015){gl_FragColor=vec4(0.0);return;}
 
  float t=time;
- vec2 flow=q;
+ // A fresh domain seed changes the actual cloud structure on every page load.
+ // Rotate and offset the noise field (not the bowl mask), then give each
+ // frequency band its own seeded offset so the initial swirls are genuinely new.
+ float seedAngle=seed.z*0.37;
+ mat2 seedRotation=mat2(cos(seedAngle),-sin(seedAngle),sin(seedAngle),cos(seedAngle));
+ vec2 seedShift=vec2(seed.x*1.73+seed.z*.31,seed.y*1.91-seed.z*.27);
+ vec2 flow=seedRotation*q+seedShift;
  flow+=.17*vec2(
    sin(q.y*2.6+t*.20)+.42*sin(q.y*6.4-t*.16),
    cos(q.x*2.4-t*.17)+.38*cos(q.x*5.8+t*.19)
  );
  vec2 warp=vec2(
-   fbm(vec3(flow*1.85+vec2(2.7,1.3),t*.105)),
-   fbm(vec3(flow*1.85+vec2(7.1,4.6),-t*.12))
+   fbm(vec3(flow*1.85+vec2(2.7,1.3)+seedShift.yx*.37,t*.105+seed.x)),
+   fbm(vec3(flow*1.85+vec2(7.1,4.6)-seedShift*.29,-t*.12+seed.y))
  )-.5;
  vec2 w=flow+warp*.62;
- float broad=fbm(vec3(w*2.15+vec2(t*.025,-t*.035),t*.09));
- float middle=fbm(vec3(w*4.25+vec2(-t*.11,t*.15),-t*.16));
- float fine=fbm(vec3(w*8.6+vec2(t*.20,-t*.18),t*.24));
- float threadNoise=fbm(vec3(w*6.3+vec2(-t*.18,t*.27),t*.29));
+ float broad=fbm(vec3(w*2.15+vec2(t*.025,-t*.035)+seedShift*.19,t*.09+seed.z));
+ float middle=fbm(vec3(w*4.25+vec2(-t*.11,t*.15)-seedShift.yx*.23,-t*.16+seed.x*.7));
+ float fine=fbm(vec3(w*8.6+vec2(t*.20,-t*.18)+seedShift*.11,t*.24+seed.y*.8));
+ float threadNoise=fbm(vec3(w*6.3+vec2(-t*.18,t*.27)+seedShift.yx*.31,t*.29+seed.z*.6));
  float threads=1.-abs(2.*threadNoise-1.);
- float hairNoise=fbm(vec3(w*12.8+vec2(t*.29,-t*.25),-t*.33));
+ float hairNoise=fbm(vec3(w*12.8+vec2(t*.29,-t*.25)-seedShift*.17,-t*.33+seed.x*.9));
  float hairs=1.-abs(2.*hairNoise-1.);
 
  float cloud=smoothstep(.22,.78,broad*.58+middle*.42);
