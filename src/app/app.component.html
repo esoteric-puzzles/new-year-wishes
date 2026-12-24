@@ -2,8 +2,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 
-<!-- Crystal ball: shown alone (over the page background) while the wish is prepared -->
-<app-fortune-ball *ngIf="showBall()" [leaving]="ballLeaving()"></app-fortune-ball>
+<!-- Magical bowl: shown alone (over the page background) while the wish is prepared -->
+<app-omut-bowl *ngIf="showBall()" [leaving]="ballLeaving()"></app-omut-bowl>
 
 <!-- The wish is rendered underneath during the cross-fade, so it fades in smoothly -->
 <ng-container *ngIf="!showBall() || ballLeaving()">

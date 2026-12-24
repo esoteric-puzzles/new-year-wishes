@@ -4,7 +4,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 import { WishService } from './services/wish.service';
 import { IntroComponent } from './components/intro/intro.component';
 import { WishResultComponent } from './components/wish-result/wish-result.component';
-import { FortuneBallComponent } from './components/fortune-ball/fortune-ball.component';
+import { OmutBowlComponent } from './components/omut-bowl/omut-bowl.component';
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
 /** How long the crystal ball is shown before the wish appears. */
@@ -15,7 +15,7 @@ const BALL_FADE_MS = 800;
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, IntroComponent, WishResultComponent, FortuneBallComponent],
+  imports: [CommonModule, IntroComponent, WishResultComponent, OmutBowlComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
