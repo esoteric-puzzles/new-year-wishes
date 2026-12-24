@@ -281,8 +281,8 @@ void main(){
  vec2 p=(uv-.5)*2.;
  p.x*=resolution.x/resolution.y;
 
- // Extend the animated surface to the exact inner edge of the bowl artwork.
- float opening=.744;
+ // Extend the animated surface to the exact inner edge of the ring artwork.
+ float opening=.737;
  vec2 q=p/opening;
  float r=sqrt(dot(q,q));
  if(r>1.015){gl_FragColor=vec4(0.0);return;}
