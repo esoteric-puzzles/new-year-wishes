@@ -1,15 +1,19 @@
-import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, inject, Inject, effect } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, inject, Inject, effect, signal } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { WishService } from './services/wish.service';
 import { IntroComponent } from './components/intro/intro.component';
 import { WishResultComponent } from './components/wish-result/wish-result.component';
+import { FortuneBallComponent } from './components/fortune-ball/fortune-ball.component';
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
+
+/** How long the crystal ball is shown before the wish appears. */
+const BALL_DURATION_MS = 7000;
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, IntroComponent, WishResultComponent],
+  imports: [CommonModule, IntroComponent, WishResultComponent, FortuneBallComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +28,10 @@ import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIM
 })
 export class AppComponent implements OnInit, OnDestroy {
   wishService = inject(WishService);
+
+  /** True while the crystal ball should cover the screen. */
+  readonly showBall = signal(false);
+  private ballTimer: ReturnType<typeof setTimeout> | undefined;
 
   private lastHeight = 0;
   private resizeObserver: ResizeObserver | null = null;
@@ -53,9 +61,14 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
     }
+    clearTimeout(this.ballTimer);
   }
 
   onModeSelected(mode: WishMode) {
+    // Show ONLY the crystal ball for a few seconds, then reveal the wish.
+    this.showBall.set(true);
+    clearTimeout(this.ballTimer);
+    this.ballTimer = setTimeout(() => this.showBall.set(false), BALL_DURATION_MS);
     this.wishService.selectMode(mode);
   }
 

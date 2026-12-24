@@ -2,31 +2,36 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 
-<div *ngIf="!wishService.loading(); else spinner">
-    <div class="content" [@fadeIn]>
+<!-- Crystal ball: shown alone (over the page background) while the wish is prepared -->
+<app-fortune-ball *ngIf="showBall()"></app-fortune-ball>
 
-        <ng-container *ngIf="!wishService.hasWish() && !wishService.error()">
-            <app-intro [uiData]="wishService.uiData()" (modeSelected)="onModeSelected($event)">
-            </app-intro>
-        </ng-container>
+<ng-container *ngIf="!showBall()">
+    <div *ngIf="!wishService.loading(); else spinner">
+        <div class="content" [@fadeIn]>
 
-        <ng-container *ngIf="wishService.hasWish()">
-            <app-wish-result [wish]="wishService.generatedWish()!" (click)="reset()">
-            </app-wish-result>
-        </ng-container>
+            <ng-container *ngIf="!wishService.hasWish() && !wishService.error()">
+                <app-intro [uiData]="wishService.uiData()" (modeSelected)="onModeSelected($event)">
+                </app-intro>
+            </ng-container>
 
-        <div *ngIf="wishService.error()" class="wish-intro">
-            <div class="wish-explanation">
-                <p>{{ wishService.uiData()?.dataLoadingIssue || 'Error loading data.' }}</p>
-                <button class="reset-btn" (click)="reload()">Retry</button>
+            <ng-container *ngIf="wishService.hasWish()">
+                <app-wish-result [wish]="wishService.generatedWish()!" (click)="reset()">
+                </app-wish-result>
+            </ng-container>
+
+            <div *ngIf="wishService.error()" class="wish-intro">
+                <div class="wish-explanation">
+                    <p>{{ wishService.uiData()?.dataLoadingIssue || 'Error loading data.' }}</p>
+                    <button class="reset-btn" (click)="reload()">Retry</button>
+                </div>
             </div>
+
         </div>
-
     </div>
-</div>
 
-<ng-template #spinner>
-    <div class="content">
-        <img class="snitch-spinner" src="assets/images/icon/webp/snitch.webp" alt="Загрузка">
-    </div>
-</ng-template>
+    <ng-template #spinner>
+        <div class="content">
+            <img class="snitch-spinner" src="assets/images/icon/webp/snitch.webp" alt="Загрузка">
+        </div>
+    </ng-template>
+</ng-container>
