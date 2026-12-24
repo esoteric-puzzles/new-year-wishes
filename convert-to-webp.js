@@ -115,6 +115,53 @@ function convertDirectory(directory, dirName) {
   };
 }
 
+// Loose images that live directly in `src/assets/images` (the heading artwork).
+// They are not inside a numbered folder, so they are listed explicitly.
+const imagesDir = path.join(__dirname, 'src', 'assets', 'images');
+const ROOT_IMAGES = ['title.png', 'wish-title.png'];
+
+function convertRootImages() {
+  console.log('📁 Processing root assets (headings)...');
+  let converted = 0;
+  let skipped = 0;
+
+  ROOT_IMAGES.forEach(file => {
+    const sourcePath = path.join(imagesDir, file);
+    if (!fs.existsSync(sourcePath)) {
+      console.log(`  ⚠️  ${file} not found, skipping`);
+      return;
+    }
+    const webpPath = path.join(imagesDir, `${path.parse(file).name}.webp`);
+    if (!FORCE && fs.existsSync(webpPath)) {
+      skipped++;
+      return;
+    }
+
+    let inputPath = sourcePath;
+    let tempPngPath = null;
+    try {
+      if (isJpeg(sourcePath)) {
+        tempPngPath = path.join(os.tmpdir(), `nyw-root-${Date.now()}-${path.parse(file).name}.png`);
+        execSync(`sips -s format png "${sourcePath}" --out "${tempPngPath}"`, { stdio: 'ignore' });
+        inputPath = tempPngPath;
+      }
+      // `-alpha_q 100` keeps the transparent edges of the artwork crisp.
+      execSync(`"${cwebp}" -q 90 -alpha_q 100 "${inputPath}" -o "${webpPath}"`, { stdio: 'ignore' });
+      console.log(`  ✅ ${file} → ${path.parse(file).name}.webp`);
+      converted++;
+    } catch (error) {
+      console.log(`  ❌ ${file} - conversion failed`);
+    } finally {
+      if (tempPngPath && fs.existsSync(tempPngPath)) {
+        fs.unlinkSync(tempPngPath);
+      }
+    }
+  });
+
+  console.log(`  ${converted} converted, ${skipped} skipped\n`);
+  return { stats: { converted, skipped } };
+}
+
 // Convert wishes
 const wishesData = convertDirectory(wishesDir, 'wishes');
 
@@ -136,7 +183,10 @@ const frameData = convertDirectory(frameDir, 'frame');
 // Convert mode button artwork
 const buttonData = convertDirectory(buttonDir, 'button');
 
-const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted + harryPotterData.stats.converted + iconData.stats.converted + frameData.stats.converted + buttonData.stats.converted;
+// Convert the loose heading artwork in src/assets/images
+const rootData = convertRootImages();
+
+const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted + harryPotterData.stats.converted + iconData.stats.converted + frameData.stats.converted + buttonData.stats.converted + rootData.stats.converted;
 // Generate image-data.json with lists of files
 // (MOVED to generate-image-list.js)
 console.log(`\n🎉 Done! Converted ${total} images to WebP`);
