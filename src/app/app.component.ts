@@ -48,9 +48,12 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(DOCUMENT) private document: Document
   ) {
+    // Scroll the host page to top only on mobile, and only once the wish is
+    // actually visible (i.e. after the bowl has gone), not while the bowl shows.
     effect(() => {
-      const wish = this.wishService.generatedWish();
-      if (wish) {
+      const hasWish = this.wishService.hasWish();
+      const bowlVisible = this.showBall();
+      if (hasWish && !bowlVisible && this.isMobileViewport()) {
         this.sendScrollToTop();
       }
     });
@@ -118,6 +121,12 @@ export class AppComponent implements OnInit, OnDestroy {
         this.document.defaultView.parent.postMessage({ iframeHeight: height }, IFRAME_TARGET_ORIGIN);
       }
     }
+  }
+
+  /** Mobile layouts are those that hit the app's `max-width: 600px` breakpoint. */
+  private isMobileViewport(): boolean {
+    const view = this.document.defaultView;
+    return !!view?.matchMedia && view.matchMedia('(max-width: 600px)').matches;
   }
 
   private sendScrollToTop(): void {
