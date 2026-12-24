@@ -282,7 +282,7 @@ void main(){
  p.x*=resolution.x/resolution.y;
 
  // Extend the animated surface to the exact inner edge of the ring artwork.
- float opening=.737;
+ float opening=.745;
  vec2 q=p/opening;
  float r=sqrt(dot(q,q));
  if(r>1.015){gl_FragColor=vec4(0.0);return;}
