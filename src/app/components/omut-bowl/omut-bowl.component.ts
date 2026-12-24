@@ -154,7 +154,7 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
             this.uTime = gl.getUniformLocation(program, 'time');
             const uSeed = gl.getUniformLocation(program, 'seed');
             if (uSeed) {
-                gl.uniform3f(uSeed, Math.random() * 31.7, Math.random() * 47.3, Math.random() * 63.1);
+                gl.uniform3f(uSeed, this.randomUnit() * 31.7, this.randomUnit() * 47.3, this.randomUnit() * 63.1);
             }
 
             gl.enable(gl.BLEND);
@@ -177,6 +177,20 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
             this.raf = requestAnimationFrame(this.frame);
         } catch (e) {
             console.error('[omut-bowl] WebGL error', e);
+        }
+    }
+
+    /**
+     * Random in [0, 1) from `crypto.getRandomValues` (same source as
+     * WishService), with a Math.random fallback if crypto is unavailable.
+     */
+    private randomUnit(): number {
+        try {
+            const view = new Uint32Array(1);
+            window.crypto.getRandomValues(view);
+            return view[0] / 0x100000000;
+        } catch {
+            return Math.random();
         }
     }
 
