@@ -7,8 +7,12 @@
                [showCta]="!ballLeaving()" [ctaReady]="bowlReady()"
                [diving]="diving()" (cta)="onBallCta()"></app-omut-bowl>
 
+<!-- Choose-symbols screen, shown after the dive into the omut -->
+<app-symbol-picker *ngIf="showSymbols()" [leaving]="symbolsLeaving()"
+                   (predict)="onPredict()"></app-symbol-picker>
+
 <!-- The wish is rendered underneath during the cross-fade, so it fades in smoothly -->
-<ng-container *ngIf="!showBall() || ballLeaving()">
+<ng-container *ngIf="!showBall() && (!showSymbols() || symbolsLeaving())">
     <div *ngIf="!wishService.loading(); else spinner">
         <div class="content" [@fadeIn]>
 

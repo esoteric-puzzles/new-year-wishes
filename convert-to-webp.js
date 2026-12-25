@@ -19,6 +19,7 @@ const iconDir = path.join(__dirname, 'src', 'assets', 'images', 'icon');
 const frameDir = path.join(__dirname, 'src', 'assets', 'images', 'frame');
 const buttonDir = path.join(__dirname, 'src', 'assets', 'images', 'button');
 const omutDir = path.join(__dirname, 'src', 'assets', 'images', 'omut');
+const symbolsDir = path.join(__dirname, 'src', 'assets', 'images', 'symbols');
 
 console.log('🔄 Converting images to WebP...\n');
 
@@ -119,7 +120,7 @@ function convertDirectory(directory, dirName) {
 // Loose images that live directly in `src/assets/images` (the heading artwork).
 // They are not inside a numbered folder, so they are listed explicitly.
 const imagesDir = path.join(__dirname, 'src', 'assets', 'images');
-const ROOT_IMAGES = ['title.png', 'wish-title.png'];
+const ROOT_IMAGES = ['title.png', 'wish-title.png', 'symbols-title.png'];
 
 function convertRootImages() {
   console.log('📁 Processing root assets (headings)...');
@@ -233,10 +234,13 @@ const buttonData = convertFlatDirectory(buttonDir, 'button');
 // Convert the omut bowl/ring artwork (used in place: omut/bowl.webp)
 const omutData = convertFlatDirectory(omutDir, 'omut');
 
+// Convert the symbol medallions (used from symbols/webp/)
+const symbolsData = convertDirectory(symbolsDir, 'symbols');
+
 // Convert the loose heading artwork in src/assets/images
 const rootData = convertRootImages();
 
-const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted + harryPotterData.stats.converted + iconData.stats.converted + frameData.stats.converted + buttonData.stats.converted + omutData.stats.converted + rootData.stats.converted;
+const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted + harryPotterData.stats.converted + iconData.stats.converted + frameData.stats.converted + buttonData.stats.converted + omutData.stats.converted + symbolsData.stats.converted + rootData.stats.converted;
 // Generate image-data.json with lists of files
 // (MOVED to generate-image-list.js)
 console.log(`\n🎉 Done! Converted ${total} images to WebP`);

@@ -5,6 +5,7 @@ import { WishService } from './services/wish.service';
 import { IntroComponent } from './components/intro/intro.component';
 import { WishResultComponent } from './components/wish-result/wish-result.component';
 import { OmutBowlComponent } from './components/omut-bowl/omut-bowl.component';
+import { SymbolPickerComponent } from './components/symbol-picker/symbol-picker.component';
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
 /** How long the bowl takes to appear before its button fades in. */
@@ -15,11 +16,13 @@ const DIVE_DELAY_MS = 250;
 const DIVE_MS = 1900;
 /** Cross-fade duration between the bowl and the wish. */
 const BALL_FADE_MS = 800;
+/** Cross-fade duration from the symbols screen into the wish. */
+const SYMBOLS_FADE_MS = 700;
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, IntroComponent, WishResultComponent, OmutBowlComponent],
+  imports: [CommonModule, IntroComponent, WishResultComponent, OmutBowlComponent, SymbolPickerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,11 +48,18 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly ballPressed = signal(false);
   /** True while the ink is flooding the screen ("dive into the omut"). */
   readonly diving = signal(false);
+  /** True while the "choose symbols" screen is shown. */
+  readonly showSymbols = signal(false);
+  /** True while the symbols screen is fading out. */
+  readonly symbolsLeaving = signal(false);
+  /** True once the prediction was requested from the symbols screen. */
+  private predictionRequested = signal(false);
   private selectedMode: WishMode = MODES.HARRY_POTTER;
   private ballTimer: ReturnType<typeof setTimeout> | undefined;
   private ballHideTimer: ReturnType<typeof setTimeout> | undefined;
   private diveTimer: ReturnType<typeof setTimeout> | undefined;
   private bowlReadyTimer: ReturnType<typeof setTimeout> | undefined;
+  private symbolsTimer: ReturnType<typeof setTimeout> | undefined;
 
   private lastHeight = 0;
   private resizeObserver: ResizeObserver | null = null;
@@ -61,12 +71,23 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(DOCUMENT) private document: Document
   ) {
+    // Once the prediction is requested, fade the symbols screen out as soon as
+    // the wish is ready.
+    effect(() => {
+      const requested = this.predictionRequested();
+      const hasWish = this.wishService.hasWish();
+      if (requested && hasWish && this.showSymbols() && !this.symbolsLeaving()) {
+        this.symbolsLeaving.set(true);
+        clearTimeout(this.symbolsTimer);
+        this.symbolsTimer = setTimeout(() => this.showSymbols.set(false), SYMBOLS_FADE_MS);
+      }
+    }, { allowSignalWrites: true });
+
     // Scroll the host page to top only on mobile, and only once the wish is
-    // actually visible (i.e. after the bowl has gone), not while the bowl shows.
+    // actually visible (i.e. after the bowl and the symbols are gone).
     effect(() => {
       const hasWish = this.wishService.hasWish();
-      const bowlVisible = this.showBall();
-      if (hasWish && !bowlVisible && this.isMobileViewport()) {
+      if (hasWish && !this.showBall() && !this.showSymbols() && this.isMobileViewport()) {
         this.sendScrollToTop();
       }
     });
@@ -86,6 +107,7 @@ export class AppComponent implements OnInit, OnDestroy {
     clearTimeout(this.ballHideTimer);
     clearTimeout(this.diveTimer);
     clearTimeout(this.bowlReadyTimer);
+    clearTimeout(this.symbolsTimer);
   }
 
   /** Main-page button: just reveals the bowl (and the button under it). */
@@ -95,9 +117,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.ballLeaving.set(false);
     this.ballPressed.set(false);
     this.diving.set(false);
+    this.showSymbols.set(false);
+    this.symbolsLeaving.set(false);
+    this.predictionRequested.set(false);
     clearTimeout(this.ballTimer);
     clearTimeout(this.ballHideTimer);
     clearTimeout(this.diveTimer);
+    clearTimeout(this.symbolsTimer);
 
     // The button under the bowl only appears once the bowl has shown up.
     this.bowlReady.set(false);
@@ -121,8 +147,20 @@ export class AppComponent implements OnInit, OnDestroy {
     this.diveTimer = setTimeout(() => this.diving.set(true), DIVE_DELAY_MS);
     this.ballTimer = setTimeout(() => {
       this.ballLeaving.set(true);
-      this.ballHideTimer = setTimeout(() => this.showBall.set(false), BALL_FADE_MS);
+      this.ballHideTimer = setTimeout(() => {
+        // After the dive the "choose symbols" screen takes over.
+        this.showBall.set(false);
+        this.showSymbols.set(true);
+        this.symbolsLeaving.set(false);
+        this.predictionRequested.set(false);
+      }, BALL_FADE_MS);
     }, DIVE_DELAY_MS + DIVE_MS);
+  }
+
+  /** "Получить предсказание" on the symbols screen. */
+  onPredict() {
+    this.predictionRequested.set(true);
+    this.wishService.selectMode(this.selectedMode);
   }
 
   reset() {
