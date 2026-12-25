@@ -104,7 +104,7 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
 
     /* The instruction plaque. */
     .instruction {
-        width: min(74vw, 560px);
+        width: min(92vw, 560px);
         height: auto;
         display: block;
         opacity: 0;
@@ -116,7 +116,7 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
 
     .bowl {
         position: relative;
-        width: min(78vw, max(200px, calc(100vh - 360px)), 620px);
+        width: min(78vw, 56vh, 620px);
         aspect-ratio: 1;
         isolation: isolate;
         filter: drop-shadow(0 28px 48px #000b);
@@ -158,9 +158,6 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         pointer-events: none;
     }
 
-    @media (max-width: 520px) {
-        .bowl { width: min(96vw, 78vh); }
-    }
   `]
 })
 export class OmutBowlComponent implements AfterViewInit, OnDestroy {
