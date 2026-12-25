@@ -99,7 +99,7 @@ export class AppComponent implements OnInit, OnDestroy {
     window.addEventListener(DOM_EVENTS.MESSAGE, this.messageHandler);
     this.initResizeObserver();
     // Wait until the first screen has settled before warming the cache.
-    setTimeout(() => this.prefetchAssets(), 800);
+    setTimeout(() => this.prefetchAssets(), 500);
   }
 
   /**
@@ -132,22 +132,36 @@ export class AppComponent implements OnInit, OnDestroy {
         (_, i) => `assets/images/symbols/webp/${i + 1}.webp`
     );
 
-    this.prefetch(artwork, 0, () => this.prefetch(symbols, 30));
+    this.prefetch(artwork, 6, () => this.prefetch(symbols, 6));
   }
 
-  /** Loads urls one by one (`gap` ms apart), then calls `done`. */
-  private prefetch(urls: string[], gap: number, done?: () => void): void {
-    let index = 0;
-    const next = () => {
-        if (index >= urls.length) { done?.(); return; }
-        const image = new Image();
-        image.decoding = 'async';
-        const step = () => setTimeout(next, gap);
-        image.onload = step;
-        image.onerror = step;
-        image.src = urls[index++];
+  /**
+   * Loads urls a few at a time (keeps the browser's request queue happy and
+   * finishes fast), then calls `done`.
+   */
+  private prefetch(urls: string[], concurrency: number, done?: () => void): void {
+    let next = 0;
+    let active = 0;
+    let finished = 0;
+
+    const start = () => {
+        while (active < concurrency && next < urls.length) {
+            active++;
+            const image = new Image();
+            image.decoding = 'async';
+            const step = () => {
+                active--;
+                finished++;
+                if (finished >= urls.length) { done?.(); return; }
+                start();
+            };
+            image.onload = step;
+            image.onerror = step;
+            image.src = urls[next++];
+        }
     };
-    next();
+
+    start();
   }
 
   ngOnDestroy(): void {
