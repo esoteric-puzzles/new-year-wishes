@@ -161,7 +161,7 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
     /** Emitted when the CTA button is pressed. */
     @Output() cta = new EventEmitter<void>();
 
-    readonly OPEN_IMAGE = 'assets/images/button/omut-button.webp';
+    readonly OPEN_IMAGE = 'assets/images/button/dive.webp';
 
     private sky = inject(SkyService);
 
