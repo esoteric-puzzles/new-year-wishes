@@ -24,10 +24,8 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     template: `
     <div class="bowl-overlay" [class.inline]="inline" [class.leaving]="leaving" [class.diving]="diving">
       <div class="bowl-stack">
-        <p class="instruction" *ngIf="showCta" [class.ready]="ctaReady">
-          Вглядывайтесь в узоры Омута и позвольте сознанию успокоиться.
-          Когда ваше подсознание подаст вам знак, окунитесь в Омут.
-        </p>
+        <img class="instruction" *ngIf="showCta" [class.ready]="ctaReady" [src]="INSTRUCTION_IMAGE"
+             alt="Вглядывайтесь в узоры Омута и позвольте сознанию успокоиться. Когда ваше подсознание подаст вам знак, окунитесь в Омут.">
         <div class="bowl" #bowlEl>
           <canvas #ink></canvas>
           <img class="frame" [src]="BOWL_IMAGE" alt="">
@@ -104,26 +102,21 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     .cta:active { transform: translateY(1px); filter: brightness(.95); }
     .cta img { width: 100%; height: auto; display: block; }
 
-    /* Same font/size/colour as the text on the other screens. */
+    /* The instruction plaque. */
     .instruction {
-        margin: 0;
-        max-width: min(88vw, 720px);
-        text-align: center;
-        font-family: 'Barkentina', serif;
-        font-weight: bold;
-        font-size: 22px;
-        line-height: 1.5;
-        color: #52260e;
-        text-shadow: none;
+        width: min(74vw, 560px);
+        height: auto;
+        display: block;
         opacity: 0;
         transition: opacity .6s ease;
+        filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .45));
     }
 
     .instruction.ready { opacity: 1; }
 
     .bowl {
         position: relative;
-        width: min(82vw, 62vh, 640px);
+        width: min(78vw, max(200px, calc(100vh - 360px)), 620px);
         aspect-ratio: 1;
         isolation: isolate;
         filter: drop-shadow(0 28px 48px #000b);
@@ -198,6 +191,8 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
     @Output() cta = new EventEmitter<void>();
 
     readonly OPEN_IMAGE = 'assets/images/button/dive.webp';
+    /** Instruction plaque shown above the bowl. */
+    readonly INSTRUCTION_IMAGE = 'assets/images/omut/instruction.webp';
 
     private sky = inject(SkyService);
 
