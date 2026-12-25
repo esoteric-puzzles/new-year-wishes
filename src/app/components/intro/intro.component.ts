@@ -67,17 +67,21 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
   `,
   styles: [`
     .wish-intro {
-      max-width: 800px;
+      /* Grows on big screens instead of staying a narrow 800px column. */
+      max-width: clamp(800px, 92vw, 1120px);
       display: flex;
       flex-direction: column;
       align-items: center;
+      /* Centre it vertically instead of leaving it stuck to the top. */
+      justify-content: center;
+      min-height: calc(100vh - 60px);
     }
 
     /* Page heading: the hand-drawn banner artwork, used as-is. */
     .wish-intro .wish-title {
       display: block;
       width: 100%;
-      max-width: 620px;
+      max-width: clamp(620px, 70vw, 860px);
       height: auto;
       margin-bottom: 10px;
     }
@@ -85,7 +89,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
     .wish-explanation {
         margin-top: 18px;
         margin-bottom: 14px;
-        max-width: 620px;
+        max-width: clamp(620px, 70vw, 860px);
         font-family: 'Barkentina', serif;
         text-align: center;
         line-height: 1.5;
@@ -112,7 +116,8 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
         display: flex;
         flex-direction: column;
         align-items: center;
-        width: 320px;
+        /* Same on phones (320), bigger on large screens. */
+        width: clamp(320px, 48vw, 480px);
     }
 
     .wish-mode-image {
@@ -149,7 +154,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
     .wish-mode-label.harry-potter {
         padding: 0;
         width: 100%;
-        max-width: 400px;
+        max-width: min(100%, 480px);
         height: auto;
         border: none;
         background: none;
