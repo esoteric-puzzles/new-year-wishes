@@ -31,7 +31,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
                   type="button"
                   (click)="selectMode(MODES.HARRY_POTTER)"
                   [attr.aria-label]="uiData?.harryPotterActionButtonText || MODE_LABEL_FALLBACK">
-             <img class="hp-button-img" src="assets/images/button/hp-button.png" alt="">
+             <img class="hp-button-img" [src]="ASSETS.MODE_BUTTON" alt="">
           </button>
         </div>
 
