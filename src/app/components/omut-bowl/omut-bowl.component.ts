@@ -104,11 +104,8 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         will-change: transform;
     }
 
-    .bowl-overlay.diving .frame {
-        opacity: 0;
-        transition: opacity 1.2s ease;
-    }
-
+    /* The ring scales together with the ink (it grows past the screen edges,
+       so we end up "inside" the omut). */
     .bowl-overlay.diving .cta {
         opacity: 0;
         transform: translateY(10px);
