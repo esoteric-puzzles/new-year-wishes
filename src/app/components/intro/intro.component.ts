@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BlurhashImageComponent } from '../../blurhash-image/blurhash-image.component';
+import { OmutBowlComponent } from '../omut-bowl/omut-bowl.component';
 import { UiData } from '../../services/wish.service';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMode } from '../../shared/constants';
@@ -8,7 +9,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
 @Component({
   selector: 'app-intro',
   standalone: true,
-  imports: [CommonModule, BlurhashImageComponent],
+  imports: [CommonModule, BlurhashImageComponent, OmutBowlComponent],
   template: `
       <div class="wish-intro" [@slideInUp]>
       <img class="wish-title" [src]="ASSETS.TITLE" [alt]="uiData?.wishHeader || 'Омут предсказаний'">
@@ -20,12 +21,7 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
       <div class="wish-modes">
         <div class="wish-mode-card" *ngIf="isModeVisible(MODES.HARRY_POTTER)">
           <div class="wish-mode-image">
-            <app-blurhash-image [src]="ASSETS.HARRY_POTTER_INTRO_IMG" alt="Harry Potter mode"
-                              [blurhash]="BLURHASHES.HARRY_POTTER_INTRO"
-                              [imageWidth]="1448"
-                              [imageHeight]="1086"
-                              [width]="32" [height]="32">
-            </app-blurhash-image>
+            <app-omut-bowl [inline]="true"></app-omut-bowl>
           </div>
           <button class="wish-mode-label harry-potter"
                   type="button"
@@ -119,7 +115,9 @@ import { MODES, ASSETS, BLURHASHES, ANIMATION_TIMINGS, UI, VISIBLE_MODES, WishMo
         width: 100%;
         margin-bottom: 14px;
 
-        ::ng-deep img {
+        /* Only the blurhash placeholder images (Oracle/Max Frei), so the omut
+           bowl's own <img> frame is left untouched. */
+        ::ng-deep img.blurhash-image {
             width: 100%;
             height: 100%;
             object-fit: cover;

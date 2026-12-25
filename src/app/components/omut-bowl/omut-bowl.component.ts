@@ -21,7 +21,7 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     imports: [CommonModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-    <div class="bowl-overlay" [class.leaving]="leaving">
+    <div class="bowl-overlay" [class.inline]="inline" [class.leaving]="leaving">
       <div class="bowl">
         <canvas #ink></canvas>
         <img class="frame" [src]="BOWL_IMAGE" alt="">
@@ -42,6 +42,22 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     }
 
     .bowl-overlay.leaving { opacity: 0; }
+
+    /* Inline mode: the bowl sits inside the page (e.g. on the intro) instead of
+       covering the screen. */
+    .bowl-overlay.inline {
+        position: relative;
+        inset: auto;
+        z-index: auto;
+        display: block;
+        width: 100%;
+    }
+
+    .bowl-overlay.inline .bowl {
+        width: 100%;
+        max-width: none;
+        animation: none;
+    }
 
     .bowl {
         position: relative;
@@ -84,6 +100,9 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
 export class OmutBowlComponent implements AfterViewInit, OnDestroy {
     /** When true, the bowl fades out (used for the cross-fade into the wish). */
     @Input() leaving = false;
+
+    /** When true, render the bowl in place (not as a full-screen overlay). */
+    @Input() inline = false;
 
     readonly BOWL_IMAGE = BOWL_IMAGE;
 
