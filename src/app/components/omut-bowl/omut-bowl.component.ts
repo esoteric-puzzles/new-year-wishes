@@ -1,5 +1,5 @@
 import {
-    AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, ViewChild
+    AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -22,9 +22,15 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="bowl-overlay" [class.inline]="inline" [class.leaving]="leaving">
-      <div class="bowl">
-        <canvas #ink></canvas>
-        <img class="frame" [src]="BOWL_IMAGE" alt="">
+      <div class="bowl-stack">
+        <div class="bowl">
+          <canvas #ink></canvas>
+          <img class="frame" [src]="BOWL_IMAGE" alt="">
+        </div>
+        <button *ngIf="showCta" class="cta" type="button" (click)="cta.emit()"
+                [attr.aria-label]="ctaLabel">
+          <img [src]="OPEN_IMAGE" alt="">
+        </button>
       </div>
     </div>
   `,
@@ -58,6 +64,29 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         max-width: none;
         animation: none;
     }
+
+    .bowl-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(14px, 3vh, 26px);
+    }
+
+    /* "ОТКРЫТЬ ПРЕДСКАЗАНИЕ" button under the bowl */
+    .cta {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        width: min(360px, 68vw);
+        pointer-events: auto;
+        line-height: 0;
+        transition: filter .15s ease, transform .1s ease;
+    }
+
+    .cta:hover { filter: brightness(1.1) drop-shadow(0 0 12px rgba(240, 205, 110, .35)); }
+    .cta:active { transform: translateY(1px); filter: brightness(.95); }
+    .cta img { width: 100%; height: auto; display: block; }
 
     .bowl {
         position: relative;
@@ -103,6 +132,17 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
 
     /** When true, render the bowl in place (not as a full-screen overlay). */
     @Input() inline = false;
+
+    /** When true, show the "ОТКРЫТЬ ПРЕДСКАЗАНИЕ" button under the bowl. */
+    @Input() showCta = false;
+
+    /** Label for the CTA (accessibility). */
+    @Input() ctaLabel = 'Открыть предсказание';
+
+    /** Emitted when the CTA button is pressed. */
+    @Output() cta = new EventEmitter<void>();
+
+    readonly OPEN_IMAGE = 'assets/images/button/omut-button.webp';
 
     readonly BOWL_IMAGE = BOWL_IMAGE;
 

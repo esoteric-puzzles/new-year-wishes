@@ -35,6 +35,9 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly showBall = signal(false);
   /** True while the ball is fading out (the wish fades in underneath). */
   readonly ballLeaving = signal(false);
+  /** True once the button under the bowl was pressed. */
+  readonly ballPressed = signal(false);
+  private selectedMode: WishMode = MODES.HARRY_POTTER;
   private ballTimer: ReturnType<typeof setTimeout> | undefined;
   private ballHideTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -73,20 +76,30 @@ export class AppComponent implements OnInit, OnDestroy {
     clearTimeout(this.ballHideTimer);
   }
 
+  /** Main-page button: just reveals the bowl (and the button under it). */
   onModeSelected(mode: WishMode) {
-    // Show ONLY the crystal ball for a few seconds, then cross-fade into the wish.
+    this.selectedMode = mode;
     this.showBall.set(true);
     this.ballLeaving.set(false);
+    this.ballPressed.set(false);
+    clearTimeout(this.ballTimer);
+    clearTimeout(this.ballHideTimer);
+  }
+
+  /** Button under the bowl: generates the wish, then cross-fades into it. */
+  onBallCta() {
+    if (this.ballPressed()) { return; }
+    this.ballPressed.set(true);
     clearTimeout(this.ballTimer);
     clearTimeout(this.ballHideTimer);
 
     this.ballTimer = setTimeout(() => {
-      // Start the cross-fade: the ball fades out while the wish fades in below it.
+      // Start the cross-fade: the bowl fades out while the wish fades in below it.
       this.ballLeaving.set(true);
       this.ballHideTimer = setTimeout(() => this.showBall.set(false), BALL_FADE_MS);
     }, BALL_DURATION_MS);
 
-    this.wishService.selectMode(mode);
+    this.wishService.selectMode(this.selectedMode);
   }
 
   reset() {

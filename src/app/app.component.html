@@ -3,7 +3,8 @@
 <meta http-equiv="Expires" content="0">
 
 <!-- Magical bowl: shown alone (over the page background) while the wish is prepared -->
-<app-omut-bowl *ngIf="showBall()" [leaving]="ballLeaving()"></app-omut-bowl>
+<app-omut-bowl *ngIf="showBall()" [leaving]="ballLeaving()"
+               [showCta]="!ballPressed()" (cta)="onBallCta()"></app-omut-bowl>
 
 <!-- The wish is rendered underneath during the cross-fade, so it fades in smoothly -->
 <ng-container *ngIf="!showBall() || ballLeaving()">
