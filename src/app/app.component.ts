@@ -7,6 +7,10 @@ import { WishResultComponent } from './components/wish-result/wish-result.compon
 import { OmutBowlComponent } from './components/omut-bowl/omut-bowl.component';
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
+/** Beat after pressing before the "dive" starts. */
+const DIVE_DELAY_MS = 250;
+/** How long the ink takes to flood the whole screen. */
+const DIVE_MS = 1900;
 /** Cross-fade duration between the bowl and the wish. */
 const BALL_FADE_MS = 800;
 
@@ -35,9 +39,12 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly ballLeaving = signal(false);
   /** True once the button under the bowl was pressed. */
   readonly ballPressed = signal(false);
+  /** True while the ink is flooding the screen ("dive into the omut"). */
+  readonly diving = signal(false);
   private selectedMode: WishMode = MODES.HARRY_POTTER;
   private ballTimer: ReturnType<typeof setTimeout> | undefined;
   private ballHideTimer: ReturnType<typeof setTimeout> | undefined;
+  private diveTimer: ReturnType<typeof setTimeout> | undefined;
 
   private lastHeight = 0;
   private resizeObserver: ResizeObserver | null = null;
@@ -49,18 +56,6 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(DOCUMENT) private document: Document
   ) {
-    // As soon as the wish is ready (after the button under the bowl is pressed),
-    // cross-fade straight into it - no extra waiting.
-    effect(() => {
-      const pressed = this.ballPressed();
-      const hasWish = this.wishService.hasWish();
-      if (pressed && hasWish && this.showBall() && !this.ballLeaving()) {
-        this.ballLeaving.set(true);
-        clearTimeout(this.ballHideTimer);
-        this.ballHideTimer = setTimeout(() => this.showBall.set(false), BALL_FADE_MS);
-      }
-    }, { allowSignalWrites: true });
-
     // Scroll the host page to top only on mobile, and only once the wish is
     // actually visible (i.e. after the bowl has gone), not while the bowl shows.
     effect(() => {
@@ -84,6 +79,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
     clearTimeout(this.ballTimer);
     clearTimeout(this.ballHideTimer);
+    clearTimeout(this.diveTimer);
   }
 
   /** Main-page button: just reveals the bowl (and the button under it). */
@@ -92,15 +88,30 @@ export class AppComponent implements OnInit, OnDestroy {
     this.showBall.set(true);
     this.ballLeaving.set(false);
     this.ballPressed.set(false);
+    this.diving.set(false);
     clearTimeout(this.ballTimer);
     clearTimeout(this.ballHideTimer);
+    clearTimeout(this.diveTimer);
   }
 
-  /** Button under the bowl: generates the wish, which then appears right away. */
+  /**
+   * Button under the bowl: generate the wish, then "dive into the omut" —
+   * the ink floods the screen, and only then does the wish appear.
+   */
   onBallCta() {
     if (this.ballPressed()) { return; }
     this.ballPressed.set(true);
     this.wishService.selectMode(this.selectedMode);
+
+    clearTimeout(this.ballTimer);
+    clearTimeout(this.ballHideTimer);
+    clearTimeout(this.diveTimer);
+
+    this.diveTimer = setTimeout(() => this.diving.set(true), DIVE_DELAY_MS);
+    this.ballTimer = setTimeout(() => {
+      this.ballLeaving.set(true);
+      this.ballHideTimer = setTimeout(() => this.showBall.set(false), BALL_FADE_MS);
+    }, DIVE_DELAY_MS + DIVE_MS);
   }
 
   reset() {

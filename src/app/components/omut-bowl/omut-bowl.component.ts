@@ -21,9 +21,9 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     imports: [CommonModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-    <div class="bowl-overlay" [class.inline]="inline" [class.leaving]="leaving">
+    <div class="bowl-overlay" [class.inline]="inline" [class.leaving]="leaving" [class.diving]="diving">
       <div class="bowl-stack">
-        <div class="bowl">
+        <div class="bowl" #bowlEl>
           <canvas #ink></canvas>
           <img class="frame" [src]="BOWL_IMAGE" alt="">
         </div>
@@ -94,12 +94,25 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         aspect-ratio: 1;
         isolation: isolate;
         filter: drop-shadow(0 28px 48px #000b);
-        animation: bowl-in .7s ease both;
+        transform-origin: 50% 50%;
     }
 
-    @keyframes bowl-in {
-        from { opacity: 0; transform: scale(.95); }
-        to   { opacity: 1; transform: scale(1); }
+    /* "Dive in": the ink spills out of the ring and floods the whole screen. */
+    .bowl-overlay.diving .bowl {
+        transform: scale(var(--dive-scale, 5));
+        transition: transform 1.9s cubic-bezier(.33, 0, .2, 1);
+        will-change: transform;
+    }
+
+    .bowl-overlay.diving .frame {
+        opacity: 0;
+        transition: opacity 1.2s ease;
+    }
+
+    .bowl-overlay.diving .cta {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity .5s ease, transform .5s ease;
     }
 
     canvas {
@@ -136,6 +149,14 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
     /** When true, show the "ОТКРЫТЬ ПРЕДСКАЗАНИЕ" button under the bowl. */
     @Input() showCta = false;
 
+    /** When true, play the "dive into the omut" transition. */
+    private _diving = false;
+    @Input() set diving(value: boolean) {
+        this._diving = value;
+        if (value) { this.prepareDive(); }
+    }
+    get diving(): boolean { return this._diving; }
+
     /** Label for the CTA (accessibility). */
     @Input() ctaLabel = 'Открыть предсказание';
 
@@ -147,6 +168,21 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
     readonly BOWL_IMAGE = BOWL_IMAGE;
 
     @ViewChild('ink', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+    @ViewChild('bowlEl') bowlEl?: ElementRef<HTMLElement>;
+
+    /**
+     * Computes how far to scale the bowl so its ink opening covers the whole
+     * viewport (the ring then fades away, leaving just the flooding ink).
+     */
+    private prepareDive(): void {
+        const el = this.bowlEl?.nativeElement;
+        if (!el) { return; }
+        const rect = el.getBoundingClientRect();
+        const halfDiagonal = Math.sqrt(window.innerWidth ** 2 + window.innerHeight ** 2) / 2;
+        const openingRadius = 0.745 * rect.width / 2;
+        const scale = openingRadius > 0 ? (halfDiagonal / openingRadius) * 1.1 : 5;
+        el.style.setProperty('--dive-scale', String(scale));
+    }
 
     private gl?: WebGLRenderingContext;
     private raf = 0;
