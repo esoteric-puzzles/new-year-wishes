@@ -158,19 +158,13 @@ function shuffle<T>(items: T[]): T[] {
     .symbol:hover { transform: translateY(-2px); }
     .symbol:hover ::ng-deep img.blurhash-image { filter: saturate(1) brightness(1.02); }
 
-    /* Selected: lights up gold. */
+    /* Selected: just lights up gold (the glow follows the medallion itself,
+       so nothing can look off-centre). */
     .symbol.selected { transform: translateY(-2px); }
     .symbol.selected ::ng-deep img.blurhash-image {
-        filter: saturate(1.15) brightness(1.18) drop-shadow(0 0 14px rgba(240, 205, 110, .85));
-    }
-    .symbol.selected::after {
-        content: "";
-        position: absolute;
-        inset: -4%;
-        border-radius: 50%;
-        border: 2px solid rgba(245, 215, 130, .9);
-        box-shadow: 0 0 18px rgba(240, 205, 110, .7), inset 0 0 12px rgba(240, 205, 110, .5);
-        pointer-events: none;
+        filter: saturate(1.2) brightness(1.22)
+            drop-shadow(0 0 10px rgba(245, 215, 130, .95))
+            drop-shadow(0 0 22px rgba(240, 205, 110, .75));
     }
 
     /* The app's own button artwork. */
