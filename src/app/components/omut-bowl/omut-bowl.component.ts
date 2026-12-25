@@ -116,7 +116,7 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
 
     .bowl {
         position: relative;
-        width: min(78vw, 56vh, 620px);
+        width: min(88vw, 58vh, 620px);
         aspect-ratio: 1;
         isolation: isolate;
         filter: drop-shadow(0 28px 48px #000b);
