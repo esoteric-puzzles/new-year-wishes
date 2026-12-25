@@ -24,6 +24,10 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     template: `
     <div class="bowl-overlay" [class.inline]="inline" [class.leaving]="leaving" [class.diving]="diving">
       <div class="bowl-stack">
+        <p class="instruction" *ngIf="showCta" [class.ready]="ctaReady">
+          Вглядывайтесь в узоры Омута и позвольте сознанию успокоиться.
+          Когда ваше подсознание подаст вам знак, окунитесь в Омут.
+        </p>
         <div class="bowl" #bowlEl>
           <canvas #ink></canvas>
           <img class="frame" [src]="BOWL_IMAGE" alt="">
@@ -71,8 +75,8 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         flex-direction: column;
         align-items: center;
         /* Close to the bowl (the button used to sit too low). */
-        gap: clamp(2px, 0.8vh, 10px);
-        animation: stack-in 2.2s cubic-bezier(.2, .7, .2, 1);
+        gap: clamp(4px, 1.2vh, 14px);
+        animation: stack-in 1.3s cubic-bezier(.2, .7, .2, 1);
     }
 
     @keyframes stack-in {
@@ -100,9 +104,26 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
     .cta:active { transform: translateY(1px); filter: brightness(.95); }
     .cta img { width: 100%; height: auto; display: block; }
 
+    /* Same font/size/colour as the text on the other screens. */
+    .instruction {
+        margin: 0;
+        max-width: min(88vw, 720px);
+        text-align: center;
+        font-family: 'Barkentina', serif;
+        font-weight: bold;
+        font-size: 22px;
+        line-height: 1.5;
+        color: #52260e;
+        text-shadow: none;
+        opacity: 0;
+        transition: opacity .6s ease;
+    }
+
+    .instruction.ready { opacity: 1; }
+
     .bowl {
         position: relative;
-        width: min(92vw, 88vh, 780px);
+        width: min(82vw, 62vh, 640px);
         aspect-ratio: 1;
         isolation: isolate;
         filter: drop-shadow(0 28px 48px #000b);
@@ -118,6 +139,7 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
 
     /* The ring scales together with the ink (it grows past the screen edges,
        so we end up "inside" the omut). */
+    .bowl-overlay.diving .instruction,
     .bowl-overlay.diving .cta {
         opacity: 0;
         transform: translateY(10px);

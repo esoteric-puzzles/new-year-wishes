@@ -9,7 +9,7 @@ import { SymbolPickerComponent } from './components/symbol-picker/symbol-picker.
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
 /** How long the bowl takes to appear before its button fades in. */
-const BOWL_REVEAL_MS = 2250;
+const BOWL_REVEAL_MS = 1350;
 /** Beat after pressing before the "dive" starts. */
 const DIVE_DELAY_MS = 250;
 /** How long the ink takes to flood the whole screen. */
