@@ -51,8 +51,8 @@ function shuffle<T>(items: T[]): T[] {
           </button>
         </div>
 
-        <button class="predict" type="button" (click)="predict.emit()"
-                aria-label="Открыть предсказание">
+        <button class="predict" type="button" [disabled]="!hasSelection()"
+                (click)="onPredict()" aria-label="Открыть предсказание">
           <img [src]="PREDICT_IMAGE" alt="">
         </button>
       </div>
@@ -161,8 +161,15 @@ function shuffle<T>(items: T[]): T[] {
     }
 
     .predict img { width: 100%; height: auto; display: block; }
-    .predict:hover { filter: brightness(1.1) drop-shadow(0 0 12px rgba(240, 205, 110, .35)); }
-    .predict:active { transform: translateY(1px); }
+    .predict:not(:disabled):hover { filter: brightness(1.1) drop-shadow(0 0 12px rgba(240, 205, 110, .35)); }
+    .predict:not(:disabled):active { transform: translateY(1px); }
+
+    /* Greyed out until at least one symbol is chosen. */
+    .predict:disabled {
+        cursor: default;
+        filter: grayscale(1) brightness(.55);
+        opacity: .55;
+    }
 
     @media (max-width: 560px) {
         .grid { grid-template-columns: repeat(5, 1fr); }
@@ -195,6 +202,17 @@ export class SymbolPickerComponent implements OnInit {
 
     isSelected(symbol: number): boolean {
         return this.selected.has(symbol);
+    }
+
+    /** The prediction is only available once something was chosen. */
+    hasSelection(): boolean {
+        return this.selected.size > 0;
+    }
+
+    onPredict(): void {
+        if (this.hasSelection()) {
+            this.predict.emit();
+        }
     }
 
     toggle(symbol: number): void {
