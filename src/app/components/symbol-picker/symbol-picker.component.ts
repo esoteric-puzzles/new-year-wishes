@@ -2,6 +2,10 @@ import {
     ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { BlurhashImageComponent } from '../../blurhash-image/blurhash-image.component';
+import blurhashData from '../../../assets/blurhash.json';
+
+const SYMBOL_BLURHASHES = blurhashData as Record<string, { hash: string } | undefined>;
 
 /** How many symbol medallions there are in total. */
 const TOTAL_SYMBOLS = 100;
@@ -33,7 +37,7 @@ function shuffle<T>(items: T[]): T[] {
 @Component({
     selector: 'app-symbol-picker',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, BlurhashImageComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="picker-overlay" [class.leaving]="leaving">
@@ -49,7 +53,11 @@ function shuffle<T>(items: T[]): T[] {
           <button *ngFor="let symbol of symbols" type="button" class="symbol"
                   [class.selected]="isSelected(symbol)"
                   (click)="toggle(symbol)">
-            <img [src]="imageFor(symbol)" alt="">
+            <app-blurhash-image [src]="imageFor(symbol)" alt=""
+                                [blurhash]="blurhashFor(symbol)"
+                                [imageWidth]="260" [imageHeight]="260"
+                                [width]="16" [height]="16">
+            </app-blurhash-image>
           </button>
         </div>
 
@@ -121,24 +129,38 @@ function shuffle<T>(items: T[]): T[] {
         cursor: pointer;
         border-radius: 50%;
         line-height: 0;
+        /* Fixed square slot: the grid never shifts while images load. */
+        aspect-ratio: 1;
         transition: transform .15s ease, filter .2s ease;
     }
 
-    .symbol img {
+    /* The blurhash placeholder fills the circular slot. */
+    .symbol ::ng-deep .blurhash-container {
         width: 100%;
-        height: auto;
-        display: block;
+        height: 100%;
         border-radius: 50%;
+    }
+
+    .symbol ::ng-deep .blurhash-canvas,
+    .symbol ::ng-deep .blurhash-image {
+        border-radius: 50%;
+    }
+
+    .symbol ::ng-deep img.blurhash-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
         filter: saturate(.85) brightness(.92);
         transition: filter .2s ease;
     }
 
     .symbol:hover { transform: translateY(-2px); }
-    .symbol:hover img { filter: saturate(1) brightness(1.02); }
+    .symbol:hover ::ng-deep img.blurhash-image { filter: saturate(1) brightness(1.02); }
 
     /* Selected: lights up gold. */
     .symbol.selected { transform: translateY(-2px); }
-    .symbol.selected img {
+    .symbol.selected ::ng-deep img.blurhash-image {
         filter: saturate(1.15) brightness(1.18) drop-shadow(0 0 14px rgba(240, 205, 110, .85));
     }
     .symbol.selected::after {
@@ -207,6 +229,11 @@ export class SymbolPickerComponent implements OnInit {
 
     imageFor(symbol: number): string {
         return `assets/images/symbols/webp/${symbol}.webp`;
+    }
+
+    /** Blurhash placeholder for a medallion (so it never "flashes" empty). */
+    blurhashFor(symbol: number): string {
+        return SYMBOL_BLURHASHES[`symbols/${symbol}`]?.hash ?? '';
     }
 
     isSelected(symbol: number): boolean {

@@ -16,6 +16,10 @@ async function generateBlurhash(imagePath) {
   const image = await loadImage(imagePath);
   const canvas = createCanvas(image.width, image.height);
   const context = canvas.getContext('2d');
+  // Composite over a dark gold first: transparent artwork (the symbol
+  // medallions) would otherwise blur into black corners.
+  context.fillStyle = '#12100a';
+  context.fillRect(0, 0, image.width, image.height);
   context.drawImage(image, 0, 0);
 
   const imageData = context.getImageData(0, 0, image.width, image.height);
@@ -109,7 +113,14 @@ async function processAllImages() {
     existingHashes
   );
 
-  const allHashes = { ...wishesHashes, ...maxFreuHashes, ...harryPotterHashes };
+  console.log('\n📁 Processing symbols...');
+  const symbolsHashes = await processDirectory(
+    path.join(__dirname, 'src', 'assets', 'images', 'symbols'),
+    'symbols', // Prefix
+    existingHashes
+  );
+
+  const allHashes = { ...wishesHashes, ...maxFreuHashes, ...harryPotterHashes, ...symbolsHashes };
 
   fs.writeFileSync(outputFile, JSON.stringify(allHashes, null, 2));
   console.log(`\n🎉 Done! Generated ${Object.keys(allHashes).length} blurhashes`);
