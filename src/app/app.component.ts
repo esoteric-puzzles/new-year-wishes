@@ -98,15 +98,17 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     window.addEventListener(DOM_EVENTS.MESSAGE, this.messageHandler);
     this.initResizeObserver();
-    this.prefetchSymbols();
+    // Wait until the first screen has settled before warming the cache.
+    setTimeout(() => this.prefetchAssets(), 800);
   }
 
   /**
-   * Quietly warms the browser cache with all the symbol medallions while the
-   * intro is on screen, so the "choose symbols" screen appears instantly.
-   * Loaded one by one (no burst) and skipped when the user saves data.
+   * Quietly warms the browser cache while the intro is on screen, so every
+   * later step opens instantly: first the artwork (buttons, the omut bowl and
+   * plaque, banners), then all the symbol medallions. Loaded one at a time (no
+   * burst) and skipped entirely when the user saves data.
    */
-  private prefetchSymbols(): void {
+  private prefetchAssets(): void {
     const nav = navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string };
     };
@@ -114,19 +116,38 @@ export class AppComponent implements OnInit, OnDestroy {
         return;
     }
 
+    // The pieces used by the ritual screens (small, needed first).
+    const artwork = [
+        'assets/images/button/ritual.webp',   // "НАЧАТЬ РИТУАЛ"
+        'assets/images/button/dive.webp',     // "ПОГРУЗИТЬСЯ В ОМУТ"
+        'assets/images/omut/bowl.webp',       // the omut itself
+        'assets/images/omut/instruction.webp',// the instruction plaque
+        'assets/images/symbols-title.webp',   // "ВЫБЕРИТЕ СИМВОЛЫ"
+        'assets/images/title.webp',
+        'assets/images/wish-title.webp',
+        'assets/images/harry-potter/webp/1.webp'
+    ];
+    const symbols = Array.from(
+        { length: TOTAL_SYMBOLS },
+        (_, i) => `assets/images/symbols/webp/${i + 1}.webp`
+    );
+
+    this.prefetch(artwork, 0, () => this.prefetch(symbols, 30));
+  }
+
+  /** Loads urls one by one (`gap` ms apart), then calls `done`. */
+  private prefetch(urls: string[], gap: number, done?: () => void): void {
     let index = 0;
     const next = () => {
-        if (index >= TOTAL_SYMBOLS) { return; }
+        if (index >= urls.length) { done?.(); return; }
         const image = new Image();
         image.decoding = 'async';
-        const done = () => setTimeout(next, 30);
-        image.onload = done;
-        image.onerror = done;
-        image.src = `assets/images/symbols/webp/${++index}.webp`;
+        const step = () => setTimeout(next, gap);
+        image.onload = step;
+        image.onerror = step;
+        image.src = urls[index++];
     };
-
-    // Wait until the first screen has settled.
-    setTimeout(next, 1200);
+    next();
   }
 
   ngOnDestroy(): void {
