@@ -15,18 +15,22 @@ function getNumericFiles(directory) {
         return [];
     }
 
-    const files = fs.readdirSync(directory)
-        .filter(f => /\.(png|jpe?g|webp)$/i.test(f))
-        .filter(f => !/_original\./i.test(f)) // ignore kept originals
-        .map(f => path.parse(f).name);
+    // Numeric names, from the folder itself and from its `webp/` subfolder
+    // (the source images may already have been replaced by the webp ones).
+    const names = new Set();
+    const collect = (dir) => {
+        for (const f of fs.readdirSync(dir)) {
+            if (!/\.(png|jpe?g|webp)$/i.test(f)) { continue; }
+            if (/_original\./i.test(f)) { continue; } // ignore kept originals
+            const name = path.parse(f).name;
+            if (!isNaN(parseInt(name))) { names.add(name); }
+        }
+    };
+    collect(directory);
+    const webpDir = path.join(directory, 'webp');
+    if (fs.existsSync(webpDir)) { collect(webpDir); }
 
-    // Filter for numeric filenames only and sort them numerically
-    const numericFiles = files
-        .filter(name => !isNaN(parseInt(name)))
-        .sort((a, b) => parseInt(a) - parseInt(b));
-
-    // Remove duplicates (e.g. if both 1.png and 1.webp exist)
-    return [...new Set(numericFiles)];
+    return [...names].sort((a, b) => parseInt(a) - parseInt(b));
 }
 
 const wishes = getNumericFiles(wishesDir);

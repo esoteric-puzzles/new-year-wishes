@@ -75,26 +75,12 @@
       setBackground(imageId);
     }
 
-    // Check if browser supports WebP
-    function supportsWebP() {
-      const elem = document.createElement('canvas');
-      if (!!(elem.getContext && elem.getContext('2d'))) {
-        return elem.toDataURL('image/webp').indexOf('data:image/webp') === 0;
-      }
-      return false;
-    }
-
-    const useWebP = supportsWebP();
-
-    // Set background with determined ID
+    // Set background with determined ID (webp only - the sources are not
+    // shipped any more, every browser that runs the app supports webp).
     function setBackground(id) {
       const appRoot = document.querySelector('app-root');
       if (appRoot) {
-        // Try WebP first, fallback to PNG
-        const webpUrl = `url(assets/images/backgrounds/webp/${id}.webp)`;
-        const pngUrl = `url(assets/images/backgrounds/${id}.png)`;
-
-        appRoot.style.backgroundImage = useWebP ? webpUrl : pngUrl;
+        appRoot.style.backgroundImage = `url(assets/images/backgrounds/webp/${id}.webp)`;
       } else {
         setTimeout(() => setBackground(id), 10);
       }
