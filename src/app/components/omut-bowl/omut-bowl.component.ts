@@ -72,7 +72,7 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         align-items: center;
         /* Close to the bowl (the button used to sit too low). */
         gap: clamp(2px, 0.8vh, 10px);
-        animation: stack-in 1.5s cubic-bezier(.2, .7, .2, 1);
+        animation: stack-in 2.2s cubic-bezier(.2, .7, .2, 1);
     }
 
     @keyframes stack-in {
