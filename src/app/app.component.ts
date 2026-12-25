@@ -98,8 +98,26 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     window.addEventListener(DOM_EVENTS.MESSAGE, this.messageHandler);
     this.initResizeObserver();
-    // Wait until the first screen has settled before warming the cache.
-    setTimeout(() => this.prefetchAssets(), 500);
+    // Warm the cache only after the first screen has fully loaded and the
+    // browser is idle, so it never competes with the main screen.
+    const start = () => this.whenIdle(() => this.prefetchAssets());
+    if (document.readyState === 'complete') {
+      start();
+    } else {
+      window.addEventListener('load', start, { once: true });
+    }
+  }
+
+  /** Runs `fn` when the browser is idle (falls back to a short delay). */
+  private whenIdle(fn: () => void): void {
+    const idle = (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void;
+    }).requestIdleCallback;
+    if (idle) {
+      idle(() => fn(), { timeout: 2000 });
+    } else {
+      setTimeout(fn, 600);
+    }
   }
 
   /**
