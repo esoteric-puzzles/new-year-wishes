@@ -38,6 +38,11 @@ const isJpeg = (p) => {
 };
 
 function convertDirectory(directory, dirName) {
+  if (!fs.existsSync(directory)) {
+    console.log(`📁 ${dirName}: folder not found, skipping\n`);
+    return { stats: { converted: 0, skipped: 0 }, files: [] };
+  }
+
   console.log(`📁 Processing ${dirName}...`);
 
   const files = fs.readdirSync(directory)
