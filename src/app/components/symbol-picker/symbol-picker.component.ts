@@ -78,33 +78,35 @@ function shuffle<T>(items: T[]): T[] {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: clamp(3px, .8vh, 8px);
-        padding: 8px 10px 10px;
+        gap: clamp(6px, 1.4vh, 16px);
+        padding: 14px 12px 16px;
     }
 
     .banner {
-        width: min(320px, 60vw);
+        width: min(80vw, 46vh, 560px);
         height: auto;
         display: block;
         filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .55));
     }
 
+    /* Same font/colour as the text on the other screens. */
     .subtitle {
         margin: 0;
-        max-width: 420px;
+        max-width: min(86vw, 620px);
         text-align: center;
-        font-family: Georgia, serif;
-        font-size: clamp(9px, 1.05vw, 12px);
-        line-height: 1.4;
-        color: #e6f3ee;
-        text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
+        font-family: 'Barkentina', serif;
+        font-weight: bold;
+        font-size: clamp(11px, 1.5vw, 16px);
+        line-height: 1.5;
+        color: #52260e;
+        text-shadow: none;
     }
 
     .grid {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: clamp(3px, .7vw, 7px);
-        width: min(330px, 66vw);
+        gap: clamp(4px, 1vw, 12px);
+        width: min(86vw, 64vh, 540px);
     }
 
     .symbol {
@@ -151,7 +153,7 @@ function shuffle<T>(items: T[]): T[] {
         padding: 0;
         background: none;
         cursor: pointer;
-        width: min(220px, 46vw);
+        width: min(64vw, 44vh, 340px);
         line-height: 0;
         transition: filter .15s ease, transform .1s ease;
     }
