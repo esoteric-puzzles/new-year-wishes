@@ -56,12 +56,8 @@ export function symbolImage(symbol: number): string {
     template: `
     <div class="picker-overlay" [class.leaving]="leaving">
       <div class="picker">
-        <img class="banner" [src]="TITLE" alt="Выберите символы">
-
-        <p class="subtitle">
-          Отметьте символы, которые больше всего напоминают вам образы, увиденные
-          в узорах Омута. Доверьтесь своей интуиции. Можно выбрать несколько
-        </p>
+        <img class="plaque" [src]="PLAQUE_IMAGE"
+             alt="Отметьте символы, которые больше всего напоминают вам образы, увиденные в узорах Омута. Доверьтесь своей интуиции.">
 
         <div class="grid">
           <button *ngFor="let symbol of symbols" type="button" class="symbol"
@@ -107,25 +103,12 @@ export function symbolImage(symbol: number): string {
         padding: 16px 12px 18px;
     }
 
-    .banner {
-        width: min(74vw, 46vh, 640px);
+    /* The instruction plaque (same look as the one above the bowl). */
+    .plaque {
+        width: min(94vw, 600px);
         height: auto;
         display: block;
-        filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .55));
-    }
-
-    /* Same font, size and colour as the text on the other screens (the app's
-       .content is 22px, explanations are Barkentina #52260e). */
-    .subtitle {
-        margin: 0;
-        max-width: min(88vw, 720px);
-        text-align: center;
-        font-family: 'Barkentina', serif;
-        font-weight: bold;
-        font-size: 22px;
-        line-height: 1.5;
-        color: #52260e;
-        text-shadow: none;
+        filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .45));
     }
 
     .grid {
@@ -213,7 +196,8 @@ export function symbolImage(symbol: number): string {
   `]
 })
 export class SymbolPickerComponent {
-    readonly TITLE = 'assets/images/symbols-title.webp';
+    /** Instruction plaque shown above the medallions. */
+    readonly PLAQUE_IMAGE = 'assets/images/symbols-plaque.webp';
     /** The app's existing "open prediction" button artwork. */
     readonly PREDICT_IMAGE = 'assets/images/button/omut-button.webp';
 

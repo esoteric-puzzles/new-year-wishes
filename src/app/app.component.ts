@@ -28,7 +28,7 @@ const BOWL_ARTWORK = [
   'assets/images/button/dive.webp'
 ];
 /** Pictures of the symbols screen, apart from the medallions. */
-const SYMBOLS_ARTWORK = ['assets/images/symbols-title.webp', ASSETS.OPEN_BUTTON];
+const SYMBOLS_ARTWORK = ['assets/images/symbols-plaque.webp', ASSETS.OPEN_BUTTON];
 
 @Component({
   selector: 'app-root',
@@ -152,7 +152,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   /**
    * Warms the symbols screen while the user is looking at the bowl: the bowl's
-   * artwork goes first, then the banner, the button and only the medallions
+   * artwork goes first, then the plaque, the button and only the medallions
    * drawn for this ritual (the others are never downloaded).
    */
   private prefetchSymbols(): void {
