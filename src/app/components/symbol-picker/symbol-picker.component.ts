@@ -78,25 +78,26 @@ function shuffle<T>(items: T[]): T[] {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: clamp(6px, 1.4vh, 16px);
-        padding: 14px 12px 16px;
+        gap: clamp(8px, 1.6vh, 18px);
+        padding: 16px 12px 18px;
     }
 
     .banner {
-        width: min(80vw, 46vh, 560px);
+        width: min(74vw, 46vh, 640px);
         height: auto;
         display: block;
         filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .55));
     }
 
-    /* Same font/colour as the text on the other screens. */
+    /* Same font, size and colour as the text on the other screens (the app's
+       .content is 22px, explanations are Barkentina #52260e). */
     .subtitle {
         margin: 0;
-        max-width: min(86vw, 620px);
+        max-width: min(88vw, 720px);
         text-align: center;
         font-family: 'Barkentina', serif;
         font-weight: bold;
-        font-size: clamp(11px, 1.5vw, 16px);
+        font-size: 22px;
         line-height: 1.5;
         color: #52260e;
         text-shadow: none;
@@ -105,8 +106,8 @@ function shuffle<T>(items: T[]): T[] {
     .grid {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: clamp(4px, 1vw, 12px);
-        width: min(86vw, 64vh, 540px);
+        gap: clamp(6px, 1.2vw, 14px);
+        width: min(92vw, 74vh, 720px);
     }
 
     .symbol {
@@ -153,7 +154,8 @@ function shuffle<T>(items: T[]): T[] {
         padding: 0;
         background: none;
         cursor: pointer;
-        width: min(64vw, 44vh, 340px);
+        /* Same size as the button under the bowl. */
+        width: min(360px, 68vw);
         line-height: 0;
         transition: filter .15s ease, transform .1s ease;
     }
