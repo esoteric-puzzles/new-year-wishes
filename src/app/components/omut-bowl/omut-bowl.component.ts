@@ -28,7 +28,7 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
           <canvas #ink></canvas>
           <img class="frame" [src]="BOWL_IMAGE" alt="">
         </div>
-        <button *ngIf="showCta" class="cta" type="button" (click)="cta.emit()"
+        <button *ngIf="showCta" class="cta" [class.ready]="ctaReady" type="button" (click)="cta.emit()"
                 [attr.aria-label]="ctaLabel">
           <img [src]="OPEN_IMAGE" alt="">
         </button>
@@ -70,7 +70,14 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: clamp(14px, 3vh, 26px);
+        /* Close to the bowl (the button used to sit too low). */
+        gap: clamp(2px, 0.8vh, 10px);
+        animation: stack-in .9s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    @keyframes stack-in {
+        from { opacity: 0; transform: scale(.9); }
+        to   { opacity: 1; transform: scale(1); }
     }
 
     /* "ОТКРЫТЬ ПРЕДСКАЗАНИЕ" button under the bowl */
@@ -82,8 +89,12 @@ const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
         width: min(360px, 68vw);
         pointer-events: auto;
         line-height: 0;
-        transition: filter .15s ease, transform .1s ease;
+        /* Hidden until the bowl has fully appeared. */
+        opacity: 0;
+        transition: opacity .6s ease, filter .15s ease, transform .1s ease;
     }
+
+    .cta.ready { opacity: 1; }
 
     .cta:hover { filter: brightness(1.1) drop-shadow(0 0 12px rgba(240, 205, 110, .35)); }
     .cta:active { transform: translateY(1px); filter: brightness(.95); }
@@ -144,8 +155,11 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
     /** When true, render the bowl in place (not as a full-screen overlay). */
     @Input() inline = false;
 
-    /** When true, show the "ОТКРЫТЬ ПРЕДСКАЗАНИЕ" button under the bowl. */
+    /** When true, show the button under the bowl. */
     @Input() showCta = false;
+
+    /** When true, the button under the bowl fades in (after the bowl appeared). */
+    @Input() ctaReady = false;
 
     /** When true, play the "dive into the omut" transition. */
     private _diving = false;

@@ -7,6 +7,8 @@ import { WishResultComponent } from './components/wish-result/wish-result.compon
 import { OmutBowlComponent } from './components/omut-bowl/omut-bowl.component';
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
+/** How long the bowl takes to appear before its button fades in. */
+const BOWL_REVEAL_MS = 950;
 /** Beat after pressing before the "dive" starts. */
 const DIVE_DELAY_MS = 250;
 /** How long the ink takes to flood the whole screen. */
@@ -37,6 +39,8 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly showBall = signal(false);
   /** True while the ball is fading out (the wish fades in underneath). */
   readonly ballLeaving = signal(false);
+  /** True once the bowl has fully appeared (its button then fades in). */
+  readonly bowlReady = signal(false);
   /** True once the button under the bowl was pressed. */
   readonly ballPressed = signal(false);
   /** True while the ink is flooding the screen ("dive into the omut"). */
@@ -45,6 +49,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private ballTimer: ReturnType<typeof setTimeout> | undefined;
   private ballHideTimer: ReturnType<typeof setTimeout> | undefined;
   private diveTimer: ReturnType<typeof setTimeout> | undefined;
+  private bowlReadyTimer: ReturnType<typeof setTimeout> | undefined;
 
   private lastHeight = 0;
   private resizeObserver: ResizeObserver | null = null;
@@ -80,6 +85,7 @@ export class AppComponent implements OnInit, OnDestroy {
     clearTimeout(this.ballTimer);
     clearTimeout(this.ballHideTimer);
     clearTimeout(this.diveTimer);
+    clearTimeout(this.bowlReadyTimer);
   }
 
   /** Main-page button: just reveals the bowl (and the button under it). */
@@ -92,6 +98,11 @@ export class AppComponent implements OnInit, OnDestroy {
     clearTimeout(this.ballTimer);
     clearTimeout(this.ballHideTimer);
     clearTimeout(this.diveTimer);
+
+    // The button under the bowl only appears once the bowl has shown up.
+    this.bowlReady.set(false);
+    clearTimeout(this.bowlReadyTimer);
+    this.bowlReadyTimer = setTimeout(() => this.bowlReady.set(true), BOWL_REVEAL_MS);
   }
 
   /**
