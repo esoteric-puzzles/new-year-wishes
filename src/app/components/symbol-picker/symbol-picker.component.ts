@@ -73,6 +73,7 @@ function shuffle<T>(items: T[]): T[] {
     @keyframes picker-in { from { opacity: 0; } to { opacity: 1; } }
 
     .picker {
+        box-sizing: border-box;
         min-height: 100%;
         display: flex;
         flex-direction: column;
@@ -173,6 +174,8 @@ function shuffle<T>(items: T[]): T[] {
 
     @media (max-width: 560px) {
         .grid { grid-template-columns: repeat(5, 1fr); }
+        /* Lift the whole screen a bit on phones (it used to sit low). */
+        .picker { justify-content: flex-start; padding-top: 8vh; }
     }
   `]
 })
