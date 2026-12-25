@@ -5,8 +5,10 @@ import { CommonModule } from '@angular/common';
 
 /** How many symbol medallions there are in total. */
 const TOTAL_SYMBOLS = 100;
-/** How many are shown in the grid (5 x 4, like the reference). */
+/** Grid size on wide screens (5 x 4, like the reference). */
 const GRID_SYMBOLS = 20;
+/** Grid size on phones (4 x 4, so the medallions are bigger). */
+const GRID_SYMBOLS_MOBILE = 16;
 
 /** Fisher-Yates with crypto entropy (falls back to Math.random). */
 function shuffle<T>(items: T[]): T[] {
@@ -173,7 +175,8 @@ function shuffle<T>(items: T[]): T[] {
     }
 
     @media (max-width: 560px) {
-        .grid { grid-template-columns: repeat(5, 1fr); }
+        /* 4 in a row on phones: bigger medallions. */
+        .grid { grid-template-columns: repeat(4, 1fr); width: min(94vw, 74vh, 720px); }
         /* Lift the whole screen a bit on phones (it used to sit low). */
         .picker { justify-content: flex-start; padding-top: 8vh; }
     }
@@ -195,8 +198,11 @@ export class SymbolPickerComponent implements OnInit {
 
     ngOnInit(): void {
         // Full reshuffle: pick a random set out of all medallions, in random order.
+        // Phones show 4 x 4 so each medallion is bigger.
+        const isPhone = typeof window !== 'undefined' && window.innerWidth <= 560;
+        const count = isPhone ? GRID_SYMBOLS_MOBILE : GRID_SYMBOLS;
         const all = Array.from({ length: TOTAL_SYMBOLS }, (_, i) => i + 1);
-        this.symbols = shuffle(all).slice(0, GRID_SYMBOLS);
+        this.symbols = shuffle(all).slice(0, count);
     }
 
     imageFor(symbol: number): string {
