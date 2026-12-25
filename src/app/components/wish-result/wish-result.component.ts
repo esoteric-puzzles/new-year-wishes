@@ -29,6 +29,8 @@ import { FOLDERS, ASSETS, ANIMATION_TIMINGS } from '../../shared/constants';
          </ng-container>
       </div>
 
+      <div class="wish-sky" *ngIf="getSky() as sky">{{ sky }}</div>
+
       <div class="wish-picture">
         <app-blurhash-image
            [src]="getImageUrl()"
@@ -129,6 +131,16 @@ import { FOLDERS, ASSETS, ANIMATION_TIMINGS } from '../../shared/constants';
         font-size: 1.3em;
     }
 
+    /* The sky the wish was drawn under. */
+    .wish-sky {
+        margin: -34px auto 26px;
+        font-family: 'Barkentina', serif;
+        font-size: .92em;
+        letter-spacing: .06em;
+        color: #6f9086;
+        text-shadow: none;
+    }
+
     .wish-picture {
         margin-top: 18px;
         width: 100%;
@@ -176,6 +188,11 @@ export class WishResultComponent {
 
     getImageDims() {
         return this.wishService.getImageDimensions(this.blurhashKey());
+    }
+
+    /** e.g. "Луна в Раке · растущая" — the sky the wish was drawn under. */
+    getSky(): string {
+        return this.wishService.skyReading()?.description ?? '';
     }
 
     /** Blurhash keys are bare for the wishes folder and prefixed with the folder name otherwise. */

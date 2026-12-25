@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataLoaderService } from './data-loader.service';
+import { SkyReading, SkyService } from './sky.service';
 import seedrandom from 'seedrandom';
 import { v4 as uuidv4 } from 'uuid';
 import imageCounts from '../../assets/image-data.json';
@@ -37,7 +38,9 @@ export class WishService {
     private _loading = signal<boolean>(false);
     private _error = signal<boolean>(false);
     private _mode = signal<WishMode>(MODES.ORACLE);
+    private _skyReading = signal<SkyReading | null>(null);
 
+    readonly skyReading = this._skyReading.asReadonly();
     readonly uiData = this._uiData.asReadonly();
     readonly generatedWish = this._generatedWish.asReadonly();
     readonly loading = this._loading.asReadonly();
@@ -61,6 +64,7 @@ export class WishService {
 
     // existing properties...
     private dataLoader = inject(DataLoaderService);
+    private sky = inject(SkyService);
     private router = inject(Router);
     private route = inject(ActivatedRoute);
     private document = inject(DOCUMENT);
@@ -113,7 +117,11 @@ export class WishService {
 
                     const imageFolder = MODE_FOLDERS[currentMode];
                     const imagesPool = this.imagePools[imageFolder];
-                    const randomIndex = this.getRandomInt(wishesArray.length);
+
+                    // The sky biases which wish is likely; the PRNG keeps it random.
+                    const reading = this.sky.read();
+                    this._skyReading.set(reading);
+                    const randomIndex = this.sky.pickIndex(wishesArray.length, reading);
                     const randomImageIndex = this.getNextImageIndex(imageFolder, imagesPool.length);
                     const imageId = imagesPool[randomImageIndex] ?? '';
 
@@ -180,6 +188,7 @@ export class WishService {
                     const imgIdx = imageIndex ?? wishIndex;
 
                     const imageFolder = MODE_FOLDERS[currentMode];
+                    this._skyReading.set(this.sky.read());
 
                     const newWish: Wish = {
                         title: this._uiData()?.generatedWishTitle,

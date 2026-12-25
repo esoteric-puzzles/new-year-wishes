@@ -1,7 +1,8 @@
 import {
-    AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild
+    AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, inject, Input, OnDestroy, Output, ViewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SkyService } from '../../services/sky.service';
 
 /** The bowl artwork (transparent opening) drawn over the animated ink. */
 const BOWL_IMAGE = 'assets/images/omut/bowl.webp';
@@ -162,6 +163,8 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
 
     readonly OPEN_IMAGE = 'assets/images/button/omut-button.webp';
 
+    private sky = inject(SkyService);
+
     readonly BOWL_IMAGE = BOWL_IMAGE;
 
     @ViewChild('ink', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -246,23 +249,12 @@ export class OmutBowlComponent implements AfterViewInit, OnDestroy {
             this.uRes = gl.getUniformLocation(program, 'resolution');
             this.uTime = gl.getUniformLocation(program, 'time');
 
-            // Fresh, unpredictable seed each mount. Web Crypto only accepts
-            // integer typed arrays, so convert uint32 -> [0,1) floats first.
+            // Fresh seed each mount: crypto entropy mixed with the current sky,
+            // so the fog is random but "drawn under this sky".
             const uSeed = gl.getUniformLocation(program, 'seed');
-            const randomSeed = new Uint32Array(3);
-            if (window.crypto && window.crypto.getRandomValues) {
-                window.crypto.getRandomValues(randomSeed);
-            } else {
-                for (let i = 0; i < 3; i++) { randomSeed[i] = Math.floor(Math.random() * 4294967296); }
-            }
-            const seedScale = 1 / 4294967296;
             if (uSeed) {
-                gl.uniform3f(
-                    uSeed,
-                    randomSeed[0] * seedScale * 31.7,
-                    randomSeed[1] * seedScale * 47.3,
-                    randomSeed[2] * seedScale * 63.1
-                );
+                const rnd = this.sky.makeRng(this.sky.read());
+                gl.uniform3f(uSeed, rnd() * 31.7, rnd() * 47.3, rnd() * 63.1);
             }
 
             gl.enable(gl.BLEND);
