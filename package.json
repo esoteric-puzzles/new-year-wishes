@@ -23,8 +23,8 @@
     "convert:webp": "node convert-to-webp.js",
     "optimize:all": "node optimize-all.js",
     "optimize:all:force": "node optimize-all.js --force",
-    "smash": "git push origin main && ng deploy --base-href=/new-year-wishes/",
-    "deploy": "ng deploy --base-href=/new-year-wishes/",
+    "smash": "git push origin main && node deploy.js",
+    "deploy": "node deploy.js",
     "setup": "bash setup.sh"
   },
   "private": true,

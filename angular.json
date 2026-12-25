@@ -27,7 +27,16 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              {
+                "glob": "**/*.webp",
+                "input": "src/assets",
+                "output": "assets"
+              },
+              {
+                "glob": "**/*.{json,svg,ttf,otf,woff,woff2,ico}",
+                "input": "src/assets",
+                "output": "assets"
+              }
             ],
             "styles": [
               "src/styles.scss"
@@ -98,7 +107,16 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              {
+                "glob": "**/*.webp",
+                "input": "src/assets",
+                "output": "assets"
+              },
+              {
+                "glob": "**/*.{json,svg,ttf,otf,woff,woff2,ico}",
+                "input": "src/assets",
+                "output": "assets"
+              }
             ],
             "styles": [
               "src/styles.scss"
