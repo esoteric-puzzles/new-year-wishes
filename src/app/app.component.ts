@@ -5,8 +5,8 @@ import { WishService } from './services/wish.service';
 import { IntroComponent } from './components/intro/intro.component';
 import { WishResultComponent } from './components/wish-result/wish-result.component';
 import { OmutBowlComponent } from './components/omut-bowl/omut-bowl.component';
-import { SymbolPickerComponent } from './components/symbol-picker/symbol-picker.component';
-import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
+import { SymbolPickerComponent, drawSymbols, symbolImage } from './components/symbol-picker/symbol-picker.component';
+import { ASSETS, IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
 /** How long the bowl takes to appear before its button fades in. */
 const BOWL_REVEAL_MS = 1350;
@@ -18,8 +18,17 @@ const DIVE_MS = 1900;
 const BALL_FADE_MS = 800;
 /** Cross-fade duration from the symbols screen into the wish. */
 const SYMBOLS_FADE_MS = 700;
-/** Total number of symbol medallions (prefetched while the intro is shown). */
-const TOTAL_SYMBOLS = 100;
+
+/** Pictures of the intro screen (also preloaded in index.html, keep in sync). */
+const INTRO_ARTWORK = [ASSETS.TITLE, ASSETS.HARRY_POTTER_INTRO_IMG, ASSETS.MODE_BUTTON];
+/** Pictures of the omut screen. */
+const BOWL_ARTWORK = [
+  'assets/images/omut/bowl.webp',
+  'assets/images/omut/instruction.webp',
+  'assets/images/button/dive.webp'
+];
+/** Pictures of the symbols screen, apart from the medallions. */
+const SYMBOLS_ARTWORK = ['assets/images/symbols-title.webp', ASSETS.OPEN_BUTTON];
 
 @Component({
   selector: 'app-root',
@@ -54,6 +63,8 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly showSymbols = signal(false);
   /** True while the symbols screen is fading out. */
   readonly symbolsLeaving = signal(false);
+  /** Medallions drawn for the current ritual. */
+  readonly symbols = signal<number[]>([]);
   /** True once the prediction was requested from the symbols screen. */
   private predictionRequested = signal(false);
   private selectedMode: WishMode = MODES.HARRY_POTTER;
@@ -74,11 +85,11 @@ export class AppComponent implements OnInit, OnDestroy {
     @Inject(DOCUMENT) private document: Document
   ) {
     // Once the prediction is requested, fade the symbols screen out as soon as
-    // the wish is ready.
+    // the wish is ready (or failed to load, so the error is not hidden).
     effect(() => {
       const requested = this.predictionRequested();
-      const hasWish = this.wishService.hasWish();
-      if (requested && hasWish && this.showSymbols() && !this.symbolsLeaving()) {
+      const settled = this.wishService.hasWish() || this.wishService.error();
+      if (requested && settled && this.showSymbols() && !this.symbolsLeaving()) {
         this.symbolsLeaving.set(true);
         clearTimeout(this.symbolsTimer);
         this.symbolsTimer = setTimeout(() => this.showSymbols.set(false), SYMBOLS_FADE_MS);
@@ -98,14 +109,20 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     window.addEventListener(DOM_EVENTS.MESSAGE, this.messageHandler);
     this.initResizeObserver();
-    // Warm the cache only after the first screen has fully loaded and the
-    // browser is idle, so it never competes with the main screen.
-    const start = () => this.whenIdle(() => this.prefetchAssets());
-    if (document.readyState === 'complete') {
-      start();
-    } else {
-      window.addEventListener('load', start, { once: true });
-    }
+    this.whenIntroLoaded(() => this.whenIdle(() => this.prefetchBowl()));
+  }
+
+  /**
+   * Runs `fn` once everything the intro shows (its three pictures, then the page
+   * background) has loaded. The window `load` event is too early for that: the
+   * intro is only rendered after the Google sheet has answered.
+   */
+  private whenIntroLoaded(fn: () => void): void {
+    // Set by the script in index.html, which picks and loads the background.
+    const { backgroundReady } = window as Window & { backgroundReady?: Promise<void> };
+    this.prefetch(INTRO_ARTWORK, INTRO_ARTWORK.length, () => {
+      Promise.resolve(backgroundReady).then(fn);
+    });
   }
 
   /** Runs `fn` when the browser is idle (falls back to a short delay). */
@@ -120,37 +137,31 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Quietly warms the browser cache while the intro is on screen, so every
-   * later step opens instantly: first the artwork (buttons, the omut bowl and
-   * plaque, banners), then all the symbol medallions. Loaded one at a time (no
-   * burst) and skipped entirely when the user saves data.
-   */
-  private prefetchAssets(): void {
-    const nav = navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    };
-    if (nav.connection?.saveData) {
-        return;
+  /** True when the user asked the browser to save data: nothing is prefetched. */
+  private savesData(): boolean {
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    return !!nav.connection?.saveData;
+  }
+
+  /** Warms the bowl's own artwork (~280 KB), so the bowl opens without a delay. */
+  private prefetchBowl(): void {
+    if (!this.savesData()) {
+      this.prefetch(BOWL_ARTWORK, BOWL_ARTWORK.length);
     }
+  }
 
-    // The pieces used by the ritual screens (small, needed first).
-    const artwork = [
-        'assets/images/button/ritual.webp',   // "НАЧАТЬ РИТУАЛ"
-        'assets/images/button/dive.webp',     // "ПОГРУЗИТЬСЯ В ОМУТ"
-        'assets/images/omut/bowl.webp',       // the omut itself
-        'assets/images/omut/instruction.webp',// the instruction plaque
-        'assets/images/symbols-title.webp',   // "ВЫБЕРИТЕ СИМВОЛЫ"
-        'assets/images/title.webp',
-        'assets/images/wish-title.webp',
-        'assets/images/harry-potter/webp/1.webp'
-    ];
-    const symbols = Array.from(
-        { length: TOTAL_SYMBOLS },
-        (_, i) => `assets/images/symbols/webp/${i + 1}.webp`
-    );
+  /**
+   * Warms the symbols screen while the user is looking at the bowl: the bowl's
+   * artwork goes first, then the banner, the button and only the medallions
+   * drawn for this ritual (the others are never downloaded).
+   */
+  private prefetchSymbols(): void {
+    if (this.savesData()) { return; }
 
-    this.prefetch(artwork, 6, () => this.prefetch(symbols, 6));
+    const medallions = this.symbols().map(symbolImage);
+    this.prefetch(BOWL_ARTWORK, BOWL_ARTWORK.length, () =>
+      this.prefetch([...SYMBOLS_ARTWORK, ...medallions], 6, () =>
+        this.prefetch([ASSETS.WISH_TITLE], 1)));
   }
 
   /**
@@ -194,9 +205,13 @@ export class AppComponent implements OnInit, OnDestroy {
     clearTimeout(this.symbolsTimer);
   }
 
-  /** Main-page button: just reveals the bowl (and the button under it). */
+  /**
+   * Main-page button: reveals the bowl (and the button under it) and starts
+   * loading the symbols in the background.
+   */
   onModeSelected(mode: WishMode) {
     this.selectedMode = mode;
+    this.symbols.set(drawSymbols());
     this.showBall.set(true);
     this.ballLeaving.set(false);
     this.ballPressed.set(false);
@@ -213,16 +228,17 @@ export class AppComponent implements OnInit, OnDestroy {
     this.bowlReady.set(false);
     clearTimeout(this.bowlReadyTimer);
     this.bowlReadyTimer = setTimeout(() => this.bowlReady.set(true), BOWL_REVEAL_MS);
+
+    this.prefetchSymbols();
   }
 
   /**
-   * Button under the bowl: generate the wish, then "dive into the omut" —
-   * the ink floods the screen, and only then does the wish appear.
+   * Button under the bowl: "dive into the omut" — the ink floods the screen,
+   * then the symbols screen opens. The wish itself is requested only there.
    */
   onBallCta() {
     if (this.ballPressed()) { return; }
     this.ballPressed.set(true);
-    this.wishService.selectMode(this.selectedMode);
 
     clearTimeout(this.ballTimer);
     clearTimeout(this.ballHideTimer);
@@ -243,6 +259,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   /** "Получить предсказание" on the symbols screen. */
   onPredict() {
+    if (this.predictionRequested()) { return; }
     this.predictionRequested.set(true);
     this.wishService.selectMode(this.selectedMode);
   }

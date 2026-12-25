@@ -40,7 +40,7 @@ export const UI = {
 export const ASSETS = {
     ORACLE_INTRO_IMG: 'assets/images/wishes/webp/11.webp',
     MAX_FREI_INTRO_IMG: 'assets/images/max-freu/webp/main.webp',
-    HARRY_POTTER_INTRO_IMG: 'assets/images/harry-potter/webp/1.webp',
+    HARRY_POTTER_INTRO_IMG: 'assets/images/intro.webp',
     BASE_PATH: 'assets/images/',
     FRAME: 'assets/images/frame/webp/frame.webp',
     FRAME_SNITCH: 'assets/images/frame/webp/snitch.webp',

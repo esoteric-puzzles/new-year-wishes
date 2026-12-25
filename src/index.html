@@ -8,6 +8,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 
+  <!-- The intro pictures: fetched right away instead of after the Google sheet
+       has answered (keep in sync with INTRO_ARTWORK in app.component.ts). -->
+  <link rel="preload" as="image" href="assets/images/title.webp">
+  <link rel="preload" as="image" href="assets/images/intro.webp">
+  <link rel="preload" as="image" href="assets/images/button/ritual.webp">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -34,9 +40,14 @@
     // Default fallback (list of IDs)
     let backgroundImages = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
+    // Resolves once the background has loaded (or failed); app.component.ts waits
+    // for it before it loads anything for the next screens.
+    let markBackgroundReady;
+    window.backgroundReady = new Promise(resolve => { markBackgroundReady = resolve; });
+
     async function initializeBackground() {
       try {
-        const response = await fetch('assets/image-data.json');
+        const response = await fetch('assets/image-data.json', { priority: 'high' });
         if (response.ok) {
           const data = await response.json();
           if (data && data.backgrounds && Array.isArray(data.backgrounds)) {
@@ -80,7 +91,11 @@
     function setBackground(id) {
       const appRoot = document.querySelector('app-root');
       if (appRoot) {
-        appRoot.style.backgroundImage = `url(assets/images/backgrounds/webp/${id}.webp)`;
+        const url = `assets/images/backgrounds/webp/${id}.webp`;
+        const image = new Image();
+        image.onload = image.onerror = markBackgroundReady;
+        image.src = url;
+        appRoot.style.backgroundImage = `url(${url})`;
       } else {
         setTimeout(() => setBackground(id), 10);
       }

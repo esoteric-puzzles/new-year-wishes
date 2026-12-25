@@ -1,5 +1,5 @@
 import {
-    ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output
+    ChangeDetectionStrategy, Component, EventEmitter, Input, Output
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BlurhashImageComponent } from '../../blurhash-image/blurhash-image.component';
@@ -27,6 +27,20 @@ function shuffle<T>(items: T[]): T[] {
         [items[i], items[j]] = [items[j], items[i]];
     }
     return items;
+}
+
+/**
+ * Draws the medallions for one ritual: a random set out of all of them, in
+ * random order. Phones show 4 x 4 so each medallion is bigger.
+ */
+export function drawSymbols(): number[] {
+    const isPhone = typeof window !== 'undefined' && window.innerWidth <= 560;
+    const all = Array.from({ length: TOTAL_SYMBOLS }, (_, i) => i + 1);
+    return shuffle(all).slice(0, isPhone ? GRID_SYMBOLS_MOBILE : GRID_SYMBOLS);
+}
+
+export function symbolImage(symbol: number): string {
+    return `assets/images/symbols/webp/${symbol}.webp`;
 }
 
 /**
@@ -198,10 +212,13 @@ function shuffle<T>(items: T[]): T[] {
     }
   `]
 })
-export class SymbolPickerComponent implements OnInit {
+export class SymbolPickerComponent {
     readonly TITLE = 'assets/images/symbols-title.webp';
     /** The app's existing "open prediction" button artwork. */
     readonly PREDICT_IMAGE = 'assets/images/button/omut-button.webp';
+
+    /** The medallions to show (drawn in advance, so they can be preloaded). */
+    @Input({ required: true }) symbols: number[] = [];
 
     /** When true, the screen fades out (cross-fade into the wish). */
     @Input() leaving = false;
@@ -209,21 +226,9 @@ export class SymbolPickerComponent implements OnInit {
     /** Emitted when the user asks for the prediction. */
     @Output() predict = new EventEmitter<void>();
 
-    symbols: number[] = [];
     private selected = new Set<number>();
 
-    ngOnInit(): void {
-        // Full reshuffle: pick a random set out of all medallions, in random order.
-        // Phones show 4 x 4 so each medallion is bigger.
-        const isPhone = typeof window !== 'undefined' && window.innerWidth <= 560;
-        const count = isPhone ? GRID_SYMBOLS_MOBILE : GRID_SYMBOLS;
-        const all = Array.from({ length: TOTAL_SYMBOLS }, (_, i) => i + 1);
-        this.symbols = shuffle(all).slice(0, count);
-    }
-
-    imageFor(symbol: number): string {
-        return `assets/images/symbols/webp/${symbol}.webp`;
-    }
+    readonly imageFor = symbolImage;
 
     /** Blurhash placeholder for a medallion (so it never "flashes" empty). */
     blurhashFor(symbol: number): string {
