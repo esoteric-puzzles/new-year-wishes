@@ -47,7 +47,7 @@ export const ASSETS = {
     FRAME_STAR: 'assets/images/frame/webp/star-bottom.webp',
     TITLE: 'assets/images/title.webp',
     WISH_TITLE: 'assets/images/wish-title.webp',
-    MODE_BUTTON: 'assets/images/button/dive.webp',
+    MODE_BUTTON: 'assets/images/button/ritual.webp',
     OPEN_BUTTON: 'assets/images/button/omut-button.webp'
 };
 
