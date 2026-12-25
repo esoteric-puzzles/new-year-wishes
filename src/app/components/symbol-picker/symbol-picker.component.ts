@@ -51,19 +51,20 @@ function shuffle<T>(items: T[]): T[] {
           </button>
         </div>
 
-        <button class="predict" type="button" (click)="predict.emit()">
-          Получить предсказание
+        <button class="predict" type="button" (click)="predict.emit()"
+                aria-label="Открыть предсказание">
+          <img [src]="PREDICT_IMAGE" alt="">
         </button>
       </div>
     </div>
   `,
     styles: [`
+    /* Transparent overlay: the app's own background shows through. */
     .picker-overlay {
         position: fixed;
         inset: 0;
         z-index: 100;
         overflow-y: auto;
-        background: radial-gradient(120% 100% at 50% 0%, #173b35 0%, #0b211e 48%, #04100d 100%);
         animation: picker-in .6s ease;
     }
 
@@ -77,33 +78,33 @@ function shuffle<T>(items: T[]): T[] {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: clamp(14px, 2.4vh, 26px);
-        padding: 26px 16px 34px;
+        gap: clamp(3px, .8vh, 8px);
+        padding: 8px 10px 10px;
     }
 
     .banner {
-        width: min(620px, 88vw);
+        width: min(320px, 60vw);
         height: auto;
         display: block;
-        filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .5));
+        filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .55));
     }
 
     .subtitle {
         margin: 0;
-        max-width: 620px;
+        max-width: 420px;
         text-align: center;
         font-family: Georgia, serif;
-        font-size: clamp(12px, 1.6vw, 16px);
-        line-height: 1.5;
-        color: #cfe8de;
-        opacity: .92;
+        font-size: clamp(9px, 1.05vw, 12px);
+        line-height: 1.4;
+        color: #e6f3ee;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
     }
 
     .grid {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: clamp(6px, 1.6vw, 16px);
-        width: min(720px, 92vw);
+        gap: clamp(3px, .7vw, 7px);
+        width: min(330px, 66vw);
     }
 
     .symbol {
@@ -144,31 +145,30 @@ function shuffle<T>(items: T[]): T[] {
         pointer-events: none;
     }
 
+    /* The app's own button artwork. */
     .predict {
-        font-family: Georgia, serif;
-        font-size: clamp(14px, 2vw, 20px);
-        letter-spacing: .14em;
-        text-transform: uppercase;
-        color: #f3dda2;
-        padding: 13px 34px;
-        border-radius: 12px;
-        border: 2px solid #c9a24b;
-        background: linear-gradient(180deg, #1e3b2b 0%, #102518 100%);
-        box-shadow: 0 0 26px rgba(201, 162, 75, .35), inset 0 0 18px rgba(201, 162, 75, .18);
+        border: 0;
+        padding: 0;
+        background: none;
         cursor: pointer;
+        width: min(220px, 46vw);
+        line-height: 0;
         transition: filter .15s ease, transform .1s ease;
     }
 
-    .predict:hover { filter: brightness(1.12); }
+    .predict img { width: 100%; height: auto; display: block; }
+    .predict:hover { filter: brightness(1.1) drop-shadow(0 0 12px rgba(240, 205, 110, .35)); }
     .predict:active { transform: translateY(1px); }
 
     @media (max-width: 560px) {
-        .grid { grid-template-columns: repeat(4, 1fr); }
+        .grid { grid-template-columns: repeat(5, 1fr); }
     }
   `]
 })
 export class SymbolPickerComponent implements OnInit {
     readonly TITLE = 'assets/images/symbols-title.webp';
+    /** The app's existing "open prediction" button artwork. */
+    readonly PREDICT_IMAGE = 'assets/images/button/omut-button.webp';
 
     /** When true, the screen fades out (cross-fade into the wish). */
     @Input() leaving = false;
