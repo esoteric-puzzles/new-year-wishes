@@ -18,6 +18,8 @@ const DIVE_MS = 1900;
 const BALL_FADE_MS = 800;
 /** Cross-fade duration from the symbols screen into the wish. */
 const SYMBOLS_FADE_MS = 700;
+/** Total number of symbol medallions (prefetched while the intro is shown). */
+const TOTAL_SYMBOLS = 100;
 
 @Component({
   selector: 'app-root',
@@ -96,6 +98,35 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     window.addEventListener(DOM_EVENTS.MESSAGE, this.messageHandler);
     this.initResizeObserver();
+    this.prefetchSymbols();
+  }
+
+  /**
+   * Quietly warms the browser cache with all the symbol medallions while the
+   * intro is on screen, so the "choose symbols" screen appears instantly.
+   * Loaded one by one (no burst) and skipped when the user saves data.
+   */
+  private prefetchSymbols(): void {
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    if (nav.connection?.saveData) {
+        return;
+    }
+
+    let index = 0;
+    const next = () => {
+        if (index >= TOTAL_SYMBOLS) { return; }
+        const image = new Image();
+        image.decoding = 'async';
+        const done = () => setTimeout(next, 30);
+        image.onload = done;
+        image.onerror = done;
+        image.src = `assets/images/symbols/webp/${++index}.webp`;
+    };
+
+    // Wait until the first screen has settled.
+    setTimeout(next, 1200);
   }
 
   ngOnDestroy(): void {
