@@ -7,9 +7,7 @@ import { WishResultComponent } from './components/wish-result/wish-result.compon
 import { OmutBowlComponent } from './components/omut-bowl/omut-bowl.component';
 import { IFRAME_MESSAGES, MODES, DOM_EVENTS, IFRAME_TARGET_ORIGIN, ANIMATION_TIMINGS, WishMode } from './shared/constants';
 
-/** How long the crystal ball is shown before the wish appears. */
-const BALL_DURATION_MS = 5000;
-/** Cross-fade duration between the ball and the wish. */
+/** Cross-fade duration between the bowl and the wish. */
 const BALL_FADE_MS = 800;
 
 @Component({
@@ -51,6 +49,18 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(DOCUMENT) private document: Document
   ) {
+    // As soon as the wish is ready (after the button under the bowl is pressed),
+    // cross-fade straight into it - no extra waiting.
+    effect(() => {
+      const pressed = this.ballPressed();
+      const hasWish = this.wishService.hasWish();
+      if (pressed && hasWish && this.showBall() && !this.ballLeaving()) {
+        this.ballLeaving.set(true);
+        clearTimeout(this.ballHideTimer);
+        this.ballHideTimer = setTimeout(() => this.showBall.set(false), BALL_FADE_MS);
+      }
+    }, { allowSignalWrites: true });
+
     // Scroll the host page to top only on mobile, and only once the wish is
     // actually visible (i.e. after the bowl has gone), not while the bowl shows.
     effect(() => {
@@ -86,19 +96,10 @@ export class AppComponent implements OnInit, OnDestroy {
     clearTimeout(this.ballHideTimer);
   }
 
-  /** Button under the bowl: generates the wish, then cross-fades into it. */
+  /** Button under the bowl: generates the wish, which then appears right away. */
   onBallCta() {
     if (this.ballPressed()) { return; }
     this.ballPressed.set(true);
-    clearTimeout(this.ballTimer);
-    clearTimeout(this.ballHideTimer);
-
-    this.ballTimer = setTimeout(() => {
-      // Start the cross-fade: the bowl fades out while the wish fades in below it.
-      this.ballLeaving.set(true);
-      this.ballHideTimer = setTimeout(() => this.showBall.set(false), BALL_FADE_MS);
-    }, BALL_DURATION_MS);
-
     this.wishService.selectMode(this.selectedMode);
   }
 
