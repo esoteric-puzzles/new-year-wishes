@@ -18,6 +18,7 @@ const harryPotterDir = path.join(__dirname, 'src', 'assets', 'images', 'harry-po
 const iconDir = path.join(__dirname, 'src', 'assets', 'images', 'icon');
 const frameDir = path.join(__dirname, 'src', 'assets', 'images', 'frame');
 const buttonDir = path.join(__dirname, 'src', 'assets', 'images', 'button');
+const omutDir = path.join(__dirname, 'src', 'assets', 'images', 'omut');
 
 console.log('🔄 Converting images to WebP...\n');
 
@@ -162,6 +163,52 @@ function convertRootImages() {
   return { stats: { converted, skipped } };
 }
 
+/**
+ * Converts a folder IN PLACE (next to the source), for folders whose webp files
+ * are used directly - e.g. `button/*.webp` and `omut/bowl.webp` - instead of
+ * from a `webp/` subfolder.
+ */
+function convertFlatDirectory(dir, label) {
+  console.log(`📁 Processing ${label} (in place)...`);
+  let converted = 0;
+  let skipped = 0;
+
+  const files = fs.readdirSync(dir)
+    .filter(f => SOURCE_EXTENSIONS.test(f))
+    .filter(f => !/_original\./i.test(f));
+
+  files.forEach(file => {
+    const sourcePath = path.join(dir, file);
+    const webpPath = path.join(dir, `${path.parse(file).name}.webp`);
+    if (!FORCE && fs.existsSync(webpPath)) {
+      skipped++;
+      return;
+    }
+
+    let inputPath = sourcePath;
+    let tempPngPath = null;
+    try {
+      if (isJpeg(sourcePath)) {
+        tempPngPath = path.join(os.tmpdir(), `nyw-flat-${Date.now()}-${path.parse(file).name}.png`);
+        execSync(`sips -s format png "${sourcePath}" --out "${tempPngPath}"`, { stdio: 'ignore' });
+        inputPath = tempPngPath;
+      }
+      execSync(`"${cwebp}" -q 90 -alpha_q 100 "${inputPath}" -o "${webpPath}"`, { stdio: 'ignore' });
+      console.log(`  ✅ ${file} → ${path.parse(file).name}.webp`);
+      converted++;
+    } catch (error) {
+      console.log(`  ❌ ${file} - conversion failed`);
+    } finally {
+      if (tempPngPath && fs.existsSync(tempPngPath)) {
+        fs.unlinkSync(tempPngPath);
+      }
+    }
+  });
+
+  console.log(`  ${converted} converted, ${skipped} skipped\n`);
+  return { stats: { converted, skipped } };
+}
+
 // Convert wishes
 const wishesData = convertDirectory(wishesDir, 'wishes');
 
@@ -180,13 +227,16 @@ const iconData = convertDirectory(iconDir, 'icon');
 // Convert the adaptive frame pieces
 const frameData = convertDirectory(frameDir, 'frame');
 
-// Convert mode button artwork
-const buttonData = convertDirectory(buttonDir, 'button');
+// Convert mode button artwork (used in place: button/*.webp)
+const buttonData = convertFlatDirectory(buttonDir, 'button');
+
+// Convert the omut bowl/ring artwork (used in place: omut/bowl.webp)
+const omutData = convertFlatDirectory(omutDir, 'omut');
 
 // Convert the loose heading artwork in src/assets/images
 const rootData = convertRootImages();
 
-const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted + harryPotterData.stats.converted + iconData.stats.converted + frameData.stats.converted + buttonData.stats.converted + rootData.stats.converted;
+const total = wishesData.stats.converted + bgData.stats.converted + maxFreuData.stats.converted + harryPotterData.stats.converted + iconData.stats.converted + frameData.stats.converted + buttonData.stats.converted + omutData.stats.converted + rootData.stats.converted;
 // Generate image-data.json with lists of files
 // (MOVED to generate-image-list.js)
 console.log(`\n🎉 Done! Converted ${total} images to WebP`);
